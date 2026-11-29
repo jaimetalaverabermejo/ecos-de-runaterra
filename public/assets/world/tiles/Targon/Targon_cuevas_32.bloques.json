@@ -1,0 +1,623 @@
+{
+  "suelo_bajo": {
+    "rect": [
+      0,
+      0,
+      2,
+      2
+    ],
+    "capa": "Ground"
+  },
+  "suelo_alto": {
+    "rect": [
+      2,
+      0,
+      2,
+      2
+    ],
+    "capa": "Ground"
+  },
+  "suelo_grava": {
+    "rect": [
+      4,
+      0,
+      2,
+      2
+    ],
+    "capa": "Ground"
+  },
+  "pizarra_profunda": {
+    "rect": [
+      6,
+      0,
+      1,
+      1
+    ],
+    "capa": "Ground"
+  },
+  "pizarra_sombra": {
+    "rect": [
+      8,
+      0,
+      1,
+      1
+    ],
+    "capa": "Ground"
+  },
+  "pizarra_maciza": {
+    "rect": [
+      7,
+      0,
+      1,
+      1
+    ],
+    "capa": "Ground"
+  },
+  "sombra_borde_0": {
+    "rect": [
+      18,
+      0,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "sombra_borde_1": {
+    "rect": [
+      19,
+      0,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "sombra_borde_2": {
+    "rect": [
+      20,
+      0,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "sombra_borde_3": {
+    "rect": [
+      21,
+      0,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "umbral_inferior": {
+    "rect": [
+      0,
+      4,
+      3,
+      2
+    ],
+    "capa": "AbovePlayer"
+  },
+  "umbral_superior": {
+    "rect": [
+      3,
+      4,
+      3,
+      2
+    ],
+    "capa": "AbovePlayer"
+  },
+  "escalera": {
+    "rect": [
+      6,
+      4,
+      2,
+      3
+    ],
+    "capa": "Paths"
+  },
+  "nicho": {
+    "rect": [
+      8,
+      4,
+      2,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "roca": {
+    "rect": [
+      10,
+      4,
+      2,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "estalagmitas": {
+    "rect": [
+      12,
+      4,
+      2,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "cascajo": {
+    "rect": [
+      14,
+      4,
+      2,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "lampara": {
+    "rect": [
+      16,
+      4,
+      1,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "descanso": {
+    "rect": [
+      17,
+      4,
+      3,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "hito_astral": {
+    "rect": [
+      20,
+      4,
+      1,
+      2
+    ],
+    "capa": "GroundDetails"
+  },
+  "dintel": {
+    "rect": [
+      21,
+      4,
+      3,
+      2
+    ],
+    "capa": "AbovePlayer"
+  },
+  "fisura": {
+    "rect": [
+      14,
+      5,
+      2,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_01": {
+    "rect": [
+      0,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_02": {
+    "rect": [
+      1,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_03": {
+    "rect": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_04": {
+    "rect": [
+      3,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_05": {
+    "rect": [
+      4,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_06": {
+    "rect": [
+      5,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_07": {
+    "rect": [
+      6,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_08": {
+    "rect": [
+      7,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_09": {
+    "rect": [
+      8,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0A": {
+    "rect": [
+      9,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0B": {
+    "rect": [
+      10,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0C": {
+    "rect": [
+      11,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0D": {
+    "rect": [
+      12,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0E": {
+    "rect": [
+      13,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_0F": {
+    "rect": [
+      14,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_10": {
+    "rect": [
+      15,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_14": {
+    "rect": [
+      16,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_18": {
+    "rect": [
+      17,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_1C": {
+    "rect": [
+      18,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_20": {
+    "rect": [
+      19,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_21": {
+    "rect": [
+      20,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_28": {
+    "rect": [
+      21,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_29": {
+    "rect": [
+      22,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_30": {
+    "rect": [
+      23,
+      2,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_38": {
+    "rect": [
+      0,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_40": {
+    "rect": [
+      1,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_41": {
+    "rect": [
+      2,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_42": {
+    "rect": [
+      3,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_43": {
+    "rect": [
+      4,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_50": {
+    "rect": [
+      5,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_60": {
+    "rect": [
+      6,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_61": {
+    "rect": [
+      7,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_70": {
+    "rect": [
+      8,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_80": {
+    "rect": [
+      9,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_82": {
+    "rect": [
+      10,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_84": {
+    "rect": [
+      11,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_86": {
+    "rect": [
+      12,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_90": {
+    "rect": [
+      13,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_94": {
+    "rect": [
+      14,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_A0": {
+    "rect": [
+      15,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_B0": {
+    "rect": [
+      16,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_C0": {
+    "rect": [
+      17,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_C2": {
+    "rect": [
+      18,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_D0": {
+    "rect": [
+      19,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_E0": {
+    "rect": [
+      20,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "pared_F0": {
+    "rect": [
+      21,
+      3,
+      1,
+      1
+    ],
+    "capa": "GroundDetails"
+  },
+  "colision": {
+    "rect": [
+      23,
+      7,
+      1,
+      1
+    ],
+    "capa": "Obstacles"
+  }
+}
