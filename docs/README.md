@@ -1,5 +1,7 @@
 # Documentación
 
+- [Bruma industrial de Noxus](BRUMA_INDUSTRIAL_NOXUS.md)
+
 - [Guía para editar contenido](../EDITAR_CONTENIDO.md)
 - [Estructura](PROJECT_STRUCTURE.md)
 - [Imágenes y convenciones](ASSET_SPECS.md)

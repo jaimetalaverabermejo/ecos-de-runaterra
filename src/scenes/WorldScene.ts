@@ -10,6 +10,9 @@ import { worldMusic } from '../systems/audio/MusicCatalog';
 import { MusicManager } from '../systems/audio/MusicManager';
 import { WORLD_PLAYER_VISUAL_SIZE } from '../config/AssetStandards';
 import { tiledObjectBounds, type TiledObjectGeometry } from '../systems/world/TiledObjectGeometry';
+import { addNoxusIndustrialAir } from '../systems/world/NoxusIndustrialAir';
+import { addNoxusCapitalLights } from '../systems/world/NoxusCapitalLights';
+import { addNoxusChimneySmoke } from '../systems/world/NoxusChimneySmoke';
 import Phaser from 'phaser';
 import { configureSceneLayout } from '../config/GameDimensions';
 import { DataRegistry } from '../data/DataRegistry';
@@ -338,6 +341,11 @@ export class WorldScene extends Phaser.Scene {
     const playerCameraTarget = this.add.zone(Math.round(this.player.x), Math.round(this.player.y), 1, 1);
     this.cameras.main.startFollow(playerCameraTarget, true, 1, 1);
     this.cameras.main.setRoundPixels(true);
+    if (map.regionId === 'noxus') addNoxusIndustrialAir(this, map.id, this.tiledLayers.get('AbovePlayer'));
+    if (map.id === 'NO05_Capital_Exterior') {
+      addNoxusCapitalLights(this, this.tiledLayers);
+      addNoxusChimneySmoke(this, this.tiledLayers.get('AbovePlayer'));
+    }
     if (map.id === 'NO01_Puerto' && this.save.worldProgress.flags.includes('story:mel-passage-accepted')
       && !this.save.worldProgress.flags.includes('story:mel-noxus-arrived')
       && this.player.x >= 2112 && Math.abs(this.player.y - 528) <= 32) {

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tormenta de arena · Shurima</title>
+<style>
+  body{margin:0;background:#211916;color:#f5e4ce;font:16px system-ui}
+  main{max-width:960px;margin:auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{font-size:clamp(20px,4vw,32px);margin:0}
+  button{font:inherit;color:inherit;background:#5b3e29;border:1px solid #ad794c;border-radius:4px;padding:8px 12px}
+  button[aria-pressed=true]{background:#81532e}button:focus-visible{outline:2px solid #f4c283}
+  #arena{margin-top:12px;aspect-ratio:16/9;border:1px solid #86603d;overflow:hidden}
+  #arena canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}
+  p{margin:10px 0;color:#e3c9aa}
+</style>
+<main data-ready="false">
+  <header><h1>Capital solar semienterrada</h1><button id="weather" type="button" aria-pressed="true">Tormenta de arena</button></header>
+  <div id="arena" aria-label="Mapa de prueba de Shurima"></div>
+  <p>Usa las flechas o WASD para caminar por la plaza.</p>
+</main>
+<script type="module" src="./experiments/shurima-sandstorm-preview.ts"></script>
+</html>
