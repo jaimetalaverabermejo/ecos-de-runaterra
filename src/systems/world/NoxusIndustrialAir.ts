@@ -61,9 +61,12 @@ export function addNoxusIndustrialAir(scene: Phaser.Scene, mapId: string,
   const camera = scene.cameras.main;
   const ambient = scene.add.rectangle(0, 0, 1, 1, 0x29232c, profile.ambient)
     .setName('noxus-industrial-ambient').setDepth(20).setScrollFactor(0);
+  // Actual world objects: camera translation and zoom are handled by Phaser.
+  const bounds = camera.getBounds();
   const smoke = keys.filter(key => scene.textures.exists(key)).map((key, index) =>
-    scene.add.tileSprite(0, 0, 1, 1, key).setName(key).setDepth(21 + index)
-      .setScrollFactor(0).setAlpha(profile.smoke * (index ? 0.42 : 0.68))
+    scene.add.tileSprite(bounds.x, bounds.y, bounds.width, bounds.height, key)
+      .setOrigin(0, 0).setName(key).setDepth(21 + index)
+      .setScrollFactor(1).setAlpha(profile.smoke * (index ? 0.42 : 0.68))
       .setTileScale(2.4 + index, 2.2 + index * 0.55));
   const brightness = Math.round(255 * (1 - profile.ambient * 0.78));
   roofing?.forEachTile(tile => { if (tile.index >= 0) tile.tint = Phaser.Display.Color.GetColor(brightness, brightness, brightness); });
@@ -77,13 +80,8 @@ export function addNoxusIndustrialAir(scene: Phaser.Scene, mapId: string,
     ambient.setPosition(x, y).setSize(width, height);
     if (!reducedMotion.matches) drift += Math.min(delta || 0, 50) / 1000;
     for (const [index, layer] of smoke.entries()) {
-      if (layer.width !== width || layer.height !== height) {
-        layer.setSize(width, height);
-        layer.updateDisplayOrigin();
-      }
-      layer.setPosition(x, y);
-      layer.tilePositionX = (camera.worldView.x - drift * (11.5 + index * 6)) / layer.tileScaleX;
-      layer.tilePositionY = (camera.worldView.y + drift * (index ? 3 : -1.6)) / layer.tileScaleY;
+      layer.tilePositionX = -drift * (11.5 + index * 6) / layer.tileScaleX;
+      layer.tilePositionY = drift * (index ? 3 : -1.6) / layer.tileScaleY;
     }
   }
   update(0, 0);
