@@ -149,6 +149,65 @@ export function buildRice(T,U,art){
  geo.blade.setAttribute('position',new T.Float32BufferAttribute([-.3,0,0,.3,0,0,-.18,.54,0,.18,.54,0,.22,1,.20],3));
  geo.blade.setIndex([0,1,2,2,1,3,2,3,4]);geo.blade.computeVertexNormals();
  const temp=new T.Object3D(),qvec=new T.Vector3(),tvec=new T.Vector3(),up=new T.Vector3(0,1,0);
+ // Indexed sweeps. The narrow recessed courses retain dark sediment seams
+ // even on vertical faces. Bark follows a curved spine in beam-local space.
+ const swaps=[],tinted=new Map();
+ function carve(type,n,profile,seed=1){
+  const pos=[],uv=[],rgb=[],index=[],tree=['bole','limb','root'].includes(type);
+  profile.forEach(([h,r,value],j)=>{
+   const t=h+.5;
+   for(let i=0;i<=n;i++){
+    const a=2*Math.PI*i/n,flute=Math.sin(a*5+seed+t*1.6),noise=Math.cos(a*3+seed)+.5*Math.sin(5*a+seed);
+    let angle=a+.055*Math.sin(3*a+seed),y=h,x=0,z=0;
+    let k=r*(1+.082*noise),c=value;
+    if(tree){
+     angle+=t*.43;k*=1+.105*flute+.034*Math.cos(9*a);
+     const bend=Math.sin(t*Math.PI);
+     x=bend*(type==='bole'?.27*Math.cos(4*t):type==='root'?.36:1.04);
+     z=bend*(type==='bole'?.32:.39*Math.cos(4*t));
+     c*=1.79+.59*flute+.27*Math.cos(11*a+.8*t);
+    }else{
+     y+=r*(.083*Math.cos(a+.8*seed)+.046*noise+.035*Math.sin(a*4+2*h));
+     k*=1+.058*Math.cos(a*2+h*6)+.036*Math.sin(a*3+h*9);
+     x=.105*h;z=.067*Math.sin(4*h);c*=1+.09*noise;
+    }
+    pos.push(x+k*Math.cos(angle),y,z+k*Math.sin(angle));
+    uv.push(i/n,tree?t:(h+1)*.5);
+    rgb.push(c*(tree?1.13:1),c,c*(tree?.83:.96));
+    const b=j*(n+1)+i;
+    if(i<n&&j)index.push(b-n-1,b,b+1,b-n-1,b+1,b-n);
+   }
+  });
+  const g=new T.BufferGeometry();
+  for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['color',rgb,3]])g.setAttribute(key,new T.Float32BufferAttribute(data,size));
+  g.setIndex(index);g.computeVertexNormals();
+  const normals=g.attributes.normal;
+  for(let i=0;i<normals.count;i+=n+1){
+   const v=new T.Vector3().fromBufferAttribute(normals,i).add(new T.Vector3().fromBufferAttribute(normals,i+n)).normalize();
+   for(const j of [i,i+n])normals.setXYZ(j,v.x,v.y,v.z)
+  }
+  return g
+ }
+ const shapes={
+  ledge:carve('bluff',8,[[-.96,0,.44],[-.8,1,.65],[-.42,1.04,.89],[.02,.92,1],[.098,.77,.45],[.14,.94,.87],[.53,1.02,1],[.68,.78,1.13],[.73,0,1.15]],4),
+  crag:carve('bluff',7,[[-.99,0,.4],[-.82,.91,.58],[-.48,1,.77],[-.39,.8,.49],[-.33,.99,.8],[.31,.91,1],[.66,.72,1.07],[.81,.49,1.12],[.85,0,1.12]],6),
+  bluff:carve('bluff',9,[[-.99,0,.4],[-.87,.88,.53],[-.61,1,.75],[-.21,.93,.92],[-.14,.78,.42],[-.102,.96,.78],[.26,.91,1],[.31,.86,.63],[.37,.93,.9],[.62,.92,1],[.724,.75,1.12],[.76,.48,1.1],[.785,0,1.06]]),
+  pebble:carve('pebble',9,[[-.88,0,.56],[-.66,.77,.71],[-.24,1,.85],[.24,.97,.99],[.65,.73,1.1],[.8,.47,1.13],[.87,0,1.14]],3),
+  turf:carve('turf',10,[[-.85,0,.4],[-.63,.88,.56],[-.24,1.05,.89],[.28,.97,1.08],[.63,.68,1.18],[.79,0,1.2]],2),
+  bole:carve('bole',24,[[-.51,0,.54],[-.5,1.37,.65],[-.39,1.14,.82],[-.25,1,.99],[-.09,.89,1.05],[.09,.84,1.1],[.25,.87,1.13],[.44,.63,1.16],[.52,.46,1.06],[.53,0,1]]),
+  limb:carve('limb',11,[[-.53,0,.65],[-.5,1.37,.77],[-.29,1.1,.95],[.02,.92,1.1],[.28,.67,1.13],[.49,.47,1.1],[.52,0,1]]),
+  root:carve('root',10,[[-.54,0,.7],[-.5,1.61,.91],[-.26,1.34,.99],[.09,.93,1.09],[.57,.79,.94],[1.02,0,.7]])
+ };
+ function relief(active){
+  for(const [mesh,original,shape,material] of swaps){
+   if(active&&!tinted.has(material)){const mat=material.clone();mat.vertexColors=true;tinted.set(material,mat)}
+   mesh.material=active?tinted.get(material):material;
+   mesh.geometry=active?shape:original;
+   mesh.computeBoundingSphere()
+  }
+ }
+
+ Object.assign(geo,{ledge:geo.stone,crag:geo.stone,bluff:geo.stone,turf:geo.stone,bole:geo.wood,limb:geo.wood,root:geo.wood});
  const parts=new Map(), surfaces=new Map();
  function bucket(x,z){return Math.floor(x/(U*12))+':'+Math.floor(z/(U*12))}
  const visual={terrainTriangles:0,props:0,crops:0,trees:0,bridges:m.bridges.length,plantedBeds:Array(m.beds.length).fill(0)};
@@ -232,11 +291,11 @@ export function buildRice(T,U,art){
   const palette=pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469];
   const lean=(HSH(x,z)-.35)*.66;
   const at=(xx,yy,zz)=>[px+xx*size,y+yy*size,pz+zz*size];
-  beam('wood',matte,bark,at(0,-.2,0),at(lean,3.04,0),.48*size);
+  beam('bole',matte,bark,at(0,-.2,0),at(lean,3.04,0),.48*size);
   for(let i=0;i<5;i++){
    const a=i*2.4+x*.4,r=.86+HSH(x+i,z)*.84,xx=Math.sin(a)*r,zz=Math.cos(a)*r,yy=3.2+HSH(z,i)*1.20;
-   beam('wood',matte,bark,at(lean*.53,1.44+i*.20,0),at(xx,yy,zz),.18*size);
-   beam('wood',matte,0x53463b,at(0,.35,0),at(xx*.54,-.055,zz*.54),.18*size);
+   beam('limb',matte,bark,at(lean*.53,1.44+i*.20,0),at(xx,yy,zz),.18*size);
+   beam('root',matte,0x53463b,at(0,.35,0),at(xx*.54,-.055,zz*.54),.18*size);
    for(let j=0;j<5;j++){
     const [X,Y,Z]=at(xx+(HSH(x+i,j)-.5)*1.23,yy+(HSH(z+j,i)-.5)*1.0,zz+(HSH(j,x+z)-.5)*1.27),
      w=(.68+HSH(i+j,x)*.50)*size;
@@ -272,8 +331,8 @@ export function buildRice(T,U,art){
     const x2=X+a*.31*U,z2=Z+b*.31*U;
     for(let j=0;j<3;j++){
      const r=(j-.95)*U*.30,dy=HSH(x+j,z)*.22;
-     add('stone',rockMat,color(edges,x+j,z),x2+Math.abs(b)*r,(head+bottom)/2+dy,z2+Math.abs(a)*r,.63+dy,(head-bottom)*.64,.62+dy,.5+j*.29,0,.07);
-     if((x+z+j)%3!==0)add('stone',matte,color(grasses,x+j,z),x2+Math.abs(b)*r,head-.08+dy,z2+Math.abs(a)*r,.58,.18,.57,.6+j);
+     add(['bluff','ledge','crag'][Math.floor(HSH(x+j*.72,z+3)*3)%3],rockMat,color(edges,x+j,z),x2+Math.abs(b)*r,(head+bottom)/2+dy,z2+Math.abs(a)*r,.63+dy,(head-bottom)*.64,.62+dy,.5+j*.29,0,.07);
+     if((x+z+j)%3!==0)add('turf',matte,color(grasses,x+j,z),x2+Math.abs(b)*r,head-.08+dy,z2+Math.abs(a)*r,.58,.18,.57,.6+j);
     }
    }
   }
@@ -330,16 +389,16 @@ export function buildRice(T,U,art){
  function pinkWillow(){
   const {x,z}=willow,X=x*U,Z=z*U,Y=top(x,z);
   const A=(a,b,c)=>[X+a,Y+b,Z+c], bark=0x5c3b42,inner=0x76505b;
-  beam('wood',matte,bark,A(0,-.45,0),A(.15,2.50,.24),.83);
-  beam('wood',matte,inner,A(.14,2.42,.23),A(.64,5.75,-.10),.57);
+  beam('bole',matte,bark,A(0,-.45,0),A(.15,2.50,.24),.83);
+  beam('bole',matte,inner,A(.14,2.42,.23),A(.64,5.75,-.10),.57);
   const palette=[0xa95176,0xbb6285,0xd47498,0xe68caa,0xf2a4b7,0xf8bfcb,0xdf809f];
   for(let i=0;i<10;i++){
    const a=2.399*i+.46,cx=Math.sin(a),cz=Math.cos(a),r=2.40+HSH(i,.61)*2.09,peak=5.20+HSH(i,.32)*1.62;
    const u=A(cx*.4,2.9+HSH(i,.21)*1.32,cz*.39),v=A(cx*r*.57,peak+.32,cz*r*.54),
     w=A(cx*r,peak-.27,cz*r*.92);
-   beam('wood',matte,bark,u,v,.24+.14*HSH(i,3));
-   beam('wood',matte,inner,v,w,.19+.10*HSH(i,.9));
-   beam('wood',matte,bark,A(0,.39,0),A(cx*.95,-.045,cz*.89),.23);
+   beam('limb',matte,bark,u,v,.24+.14*HSH(i,3));
+   beam('limb',matte,inner,v,w,.19+.10*HSH(i,.9));
+   beam('root',matte,bark,A(0,.39,0),A(cx*.95,-.045,cz*.89),.23);
    for(let j=0;j<7;j++){
     const t=.39+j*.106,l=HSH(i,j+.31),rr=r*t+(l-.5)*.49;
     const px=cx*rr+cz*(HSH(i,.41+j)-.5)*1.52,pz=cz*rr-cx*(HSH(i,.52+j)-.5)*1.47;
@@ -505,10 +564,11 @@ export function buildRice(T,U,art){
  }
  for(const {k,material,rows} of parts.values()){
   const o=new T.InstancedMesh(geo[k],material,rows.length);
-  o.castShadow=k==='wood'||k==='box'||(k==='stone'&&rows.length<160);
+  o.castShadow=geo[k]===geo.wood||k==='box'||(k==='stone'&&rows.length<160);
   o.receiveShadow=k!=='blade';
   for(let i=0;i<rows.length;i++){o.setMatrixAt(i,rows[i][0]);o.setColorAt(i,rows[i][1]);}
   o.computeBoundingSphere();scene.add(o);
+  o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
  }
  // Falling sakura on the upper path, loose leaves and seed motes down in the valley.
  const wisps=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({transparent:false}),phone?92:164);
@@ -593,7 +653,7 @@ function textures(kind){
  for(let c=0;c<3;c++)field[(j*w+i)*4+c]*=f}}
  for(const [x,z,s] of pointTree)contact(x,z,1.35*s,.48);
  contact(willow.x,willow.z,2.4,.5);
- for(const {k,rows,material} of parts.values())if(material===rockMat||k==='wood'||k==='box')for(const [mat] of rows){
+ for(const {k,rows,material} of parts.values())if(material===rockMat||geo[k]===geo.wood||k==='box')for(const [mat] of rows){
  const e=mat.elements,x=e[12]/U,z=e[14]/U;if(!inside(x,z))continue;
  const r=hypot(e[0],e[1],e[2]),y=hypot(e[4],e[5],e[6]);
  if(r>.14&&e[13]-y<top(x,z)+.12)contact(x,z,min(1.05,.17+r*.46),.31)}
@@ -757,6 +817,9 @@ function textures(kind){
  for(const {geo:g,mat,rows} of batches.values()){
  const obj=new T.InstancedMesh(g,mat,rows.length);
  rows.forEach(([mx,c],i)=>{obj.setMatrixAt(i,mx);obj.setColorAt(i,c)});obj.receiveShadow=true;obj.computeBoundingSphere();nature.add(obj)}
+ look(true);
+ for(const o of scene.children)if(o.userData.carved)swaps.push([o,o.geometry,o.userData.carved,o.material]);
+ for(const o of nature.children)if(o.geometry===shoreStone)swaps.push([o,shoreStone,o.material===moss?shapes.turf:shapes.pebble,o.material]);
  let enabled=true,lastReflection=-10;
  function season(f){
  nature.visible=f;f=true;enabled=f;additions.visible=f;lastReflection=-10;
@@ -776,7 +839,7 @@ function textures(kind){
  for(const o of waterObjects)o.visible=false;
  additions.visible=false;renderer.setRenderTarget(target);renderer.render(scene,mirror)}
  finally{renderer.setRenderTarget(old);renderer.clippingPlanes=clips;renderer.shadowMap.autoUpdate=auto;additions.visible=true;for(const o of waterObjects)o.visible=true}}
- return {scene,light,map,animate,visual,look,season,reflect};
+ return {scene,light,map,animate,visual,look,season,reflect,relief};
 }
 
 export function jumpSurface(x,z){
