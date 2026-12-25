@@ -194,6 +194,7 @@ export function buildRice(T,U,art){
   bluff:carve('bluff',9,[[-.99,0,.4],[-.87,.88,.53],[-.61,1,.75],[-.21,.93,.92],[-.14,.78,.42],[-.102,.96,.78],[.26,.91,1],[.31,.86,.63],[.37,.93,.9],[.62,.92,1],[.724,.75,1.12],[.76,.48,1.1],[.785,0,1.06]]),
   pebble:carve('pebble',9,[[-.88,0,.56],[-.66,.77,.71],[-.24,1,.85],[.24,.97,.99],[.65,.73,1.1],[.8,.47,1.13],[.87,0,1.14]],3),
   turf:carve('turf',10,[[-.85,0,.4],[-.63,.88,.56],[-.24,1.05,.89],[.28,.97,1.08],[.63,.68,1.18],[.79,0,1.2]],2),
+  crown:carve('bole',24,[[-.58,0,.7],[-.53,.61,.8],[-.46,.74,.98],[-.28,.82,1],[-.07,.79,1.1],[.18,.71,1.12],[.44,.55,1],[.52,0,1]]),
   bole:carve('bole',24,[[-.51,0,.54],[-.5,1.37,.65],[-.39,1.14,.82],[-.25,1,.99],[-.09,.89,1.05],[.09,.84,1.1],[.25,.87,1.13],[.44,.63,1.16],[.52,.46,1.06],[.53,0,1]]),
   limb:carve('limb',11,[[-.53,0,.65],[-.5,1.37,.77],[-.29,1.1,.95],[.02,.92,1.1],[.28,.67,1.13],[.49,.47,1.1],[.52,0,1]]),
   root:carve('root',10,[[-.54,0,.7],[-.5,1.61,.91],[-.26,1.34,.99],[.09,.93,1.09],[.57,.79,.94],[1.02,0,.7]])
@@ -207,7 +208,7 @@ export function buildRice(T,U,art){
   }
  }
 
- Object.assign(geo,{ledge:geo.stone,crag:geo.stone,bluff:geo.stone,turf:geo.stone,bole:geo.wood,limb:geo.wood,root:geo.wood});
+ Object.assign(geo,{crown:geo.wood,ledge:geo.stone,crag:geo.stone,bluff:geo.stone,turf:geo.stone,bole:geo.wood,limb:geo.wood,root:geo.wood});
  const parts=new Map(), surfaces=new Map();
  function bucket(x,z){return Math.floor(x/(U*12))+':'+Math.floor(z/(U*12))}
  const visual={terrainTriangles:0,props:0,crops:0,trees:0,bridges:m.bridges.length,plantedBeds:Array(m.beds.length).fill(0)};
@@ -390,7 +391,7 @@ export function buildRice(T,U,art){
   const {x,z}=willow,X=x*U,Z=z*U,Y=top(x,z);
   const A=(a,b,c)=>[X+a,Y+b,Z+c], bark=0x5c3b42,inner=0x76505b;
   beam('bole',matte,bark,A(0,-.45,0),A(.15,2.50,.24),.83);
-  beam('bole',matte,inner,A(.14,2.42,.23),A(.64,5.75,-.10),.57);
+  beam('crown',matte,inner,A(.14,2.42,.23),A(.64,5.75,-.10),.57);
   const palette=[0xa95176,0xbb6285,0xd47498,0xe68caa,0xf2a4b7,0xf8bfcb,0xdf809f];
   for(let i=0;i<10;i++){
    const a=2.399*i+.46,cx=Math.sin(a),cz=Math.cos(a),r=2.40+HSH(i,.61)*2.09,peak=5.20+HSH(i,.32)*1.62;
