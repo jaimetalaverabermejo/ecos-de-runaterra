@@ -1053,7 +1053,7 @@ function swapRice(enter){if(gesture)return;
   $('zone').textContent='Camino de los Arrozales';$('guide').textContent='Desciende por los bancales y cruza los puentes';$('talk').hidden=$('door').hidden=true;
   $('mapbtn').style.display='none';$('echo').hidden=true;mini.style.pointerEvents='none';if(riceZoneId)riceZoneId.textContent='JONIA　 /　 JO04';
  }else{
-  riceActive=false;S.add(hero,shade);place(38.5,87.5);$('zone').textContent='Puerta sur';$('mapbtn').style.display='';$('echo').hidden=!cast.length;mini.style.pointerEvents='';if(riceZoneId)riceZoneId.textContent='JONIA　 /　 JO05';lastMap=-1;
+  dawn?.(false);riceActive=false;S.add(hero,shade);place(38.5,87.5);$('zone').textContent='Puerta sur';$('mapbtn').style.display='';$('echo').hidden=!cast.length;mini.style.pointerEvents='';if(riceZoneId)riceZoneId.textContent='JONIA　 /　 JO05';lastMap=-1;
  }
  return true;
 }
@@ -1081,11 +1081,60 @@ function riceMotion(dt){
  let y=riceTop(a,b)+.103,dist=hypot(a-pa,b-pb)*U,climb=min(1,abs(y-p.y)/max(.01,dist)*2);
  p.set(a*U,y,b*U);animateWalk(dt,dist,run,Math.atan2(dx,dz),climb);
 }
+let dawn;
+function morning(env){
+ const group=new T.Group(),sun=env.light,hemi=env.scene.children.find(o=>o.isHemisphereLight);
+ env.scene.add(group);
+ const clock={value:0},rim={value:0};
+ const sky=new T.Mesh(new T.SphereGeometry(119,32,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,vertexShader:`varying vec3 d;
+ void main(){d=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);}`,
+ fragmentShader:`varying vec3 d;void main(){
+ vec3 v=normalize(d);float a=max(0.,dot(v,normalize(vec3(-18.,17.,11.))));
+ vec3 c=mix(vec3(.91,.8,.65),vec3(.17,.5,.75),smoothstep(-.09,.39,v.y));
+ c+=vec3(.29,.19,.09)*pow(a,6.)+vec3(.62,.54,.36)*pow(a,80.);
+ gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`}));
+ sky.frustumCulled=false;sky.renderOrder=-10;group.add(sky);
+ const mist=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,uniforms:{tick:clock},
+ vertexShader:`varying vec2 q;varying vec3 w;void main(){q=uv;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+ fragmentShader:`uniform float tick;varying vec2 q;varying vec3 w;
+ void main(){vec2 p=w.xz;float t=tick*.22;
+ float h=.45+.075*sin(p.x*.62+p.y*.34-t)+.034*sin(p.y*1.6-p.x+t);
+ float f=1.-smoothstep(.0,.48,abs(q.y-h));float r=distance(cameraPosition,w);
+ float k=.62+.24*sin(.87*p.x-.36*p.y-t)+.13*sin(1.5*p.y+t);
+ gl_FragColor=vec4(.95,.9,.72,.28*f*f*k*sin(q.x*3.14159)*smoothstep(8.,23.,r)*(1.-smoothstep(48.,78.,r)));
+ #include <colorspace_fragment>
+ }`});
+ const plane=new T.PlaneGeometry(1,1);
+ for(let x=3;x<72;x+=8)for(let z=4;z<76;z+=7){
+ const i=x*17+z*31,px=x+2*sin(i),pz=z+2*cos(i);
+ if(!riceInside(px,pz))continue;
+ const o=new T.Mesh(plane,mist);o.position.set(px*U,riceTop(px,pz)+.75,pz*U);
+ o.scale.set(23+6*sin(i),4+cos(i),1);o.rotation.y=i;group.add(o)}
+ const mats=new Set();
+ hero.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial)mats.add(m)});
+ for(const m of mats){
+ const prev=m.onBeforeCompile;
+ m.onBeforeCompile=function(s,r){prev.call(this,s,r);s.uniforms.navoriRim=rim;
+ s.fragmentShader='uniform float navoriRim;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ float edgeLight=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+ float sunSide=max(0.,dot(normal,mat3(viewMatrix)*normalize(vec3(-18.,17.,11.))));
+ outgoingLight+=navoriRim*vec3(.86,.51,.19)*edgeLight*sunSide;
+ #include <opaque_fragment>`)};m.needsUpdate=true}
+ return f=>{
+ group.visible=f;rim.value=+f;clock.value=time;
+ sun.color.set(f?0xffdc9e:0xffdda6);sun.intensity=f?3.46:3.18;
+ hemi.color.set(f?0xcde6ff:0xd4e8ff);hemi.intensity=f?.98:.91;
+ env.scene.fog.color.set(f?0xeadcc3:0xb2d1d1);env.scene.fog.density=f?.019:.016}
+}
+
 let enhanced=true,applied=null,stamp=0,nFrames=0;
 const panel=document.createElement('div');panel.id='rice-look';panel.hidden=true;
-panel.innerHTML='<button>Fase 2</button><button>Fase 2.5</button><span>FPS</span>';document.body.append(panel);
+panel.innerHTML='<button>Fase 2.5</button><button>Fase 3</button><span>FPS</span>';document.body.append(panel);
 function applyLook(f){
- enhanced=f;riceEnv.look(true);riceEnv.season(f);applied=f;
+ enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(f);applied=f;
  Array.from(panel.querySelectorAll('button')).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+f)));
  stamp=performance.now();nFrames=0}
 panel.children[0].onclick=()=>applyLook(false);panel.children[1].onclick=()=>applyLook(true);
@@ -1109,7 +1158,7 @@ function renderRice(dt){
   riceMapTimer=time+.12;riceMini(a,b);
   $('guide').textContent=hypot(a-riceWillow.x,b-riceWillow.z)<7?(riceEnv.viego?'Sauce rosa · Viego':'Sauce rosa'):b<9?'Paso norte · Placidium':hypot(a-14,b-15)<6?'Casa de los bancales':b>70?'Salida sur · el camino continúa fuera de esta demo':b>52?'Bancales bajos · acequias y compuertas':b>37?'Bancales del valle':'Terrazas altas · senderos y puentes';
  }
- riceEnv.reflect(R,C,a,b);{riceEnv.light.position.set(p.x-18,p.y+17,p.z+11);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08}
+ dawn(enhanced);riceEnv.reflect(R,C,a,b);{riceEnv.light.position.set(p.x-18,p.y+17,p.z+11);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08}
  R.render(riceEnv.scene,C);R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1;
 }
 function renderPlacidiumLinked(dt){
@@ -1191,7 +1240,7 @@ async function chooseExploreZone(key){
   if(!env.valid(...env.spawn))throw Error('Punto de llegada bloqueado');
   exploreCache[key]=env;
   if(!exploreKey)exploreFrom={p:p.clone(),yaw,pitch,zoom};
-  exploreKey=key;exploreEnv=env;
+  dawn?.(false);exploreKey=key;exploreEnv=env;
   const [x,z]=env.spawn;p.set(x*U,env.top(x,z)+.103,z*U);env.scene.add(hero,shade);
   release();route=[];center();if(Number.isFinite(env.yaw))yaw=env.yaw;nextExploreMap=0;
   if(riceZoneId)riceZoneId.textContent=key==='basilich'?'NOXUS　 /　 NO03':'BANDLE　 /　 CLARO';
