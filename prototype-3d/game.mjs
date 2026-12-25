@@ -1083,7 +1083,7 @@ function riceMotion(dt){
 }
 let enhanced=true,applied=null,stamp=0,nFrames=0;
 const panel=document.createElement('div');panel.id='rice-look';panel.hidden=true;
-panel.innerHTML='<button>Fase 1</button><button>Fase 2</button><span>FPS</span>';document.body.append(panel);
+panel.innerHTML='<button>Fase 2</button><button>Fase 2.5</button><span>FPS</span>';document.body.append(panel);
 function applyLook(f){
  enhanced=f;riceEnv.look(true);riceEnv.season(f);applied=f;
  Array.from(panel.querySelectorAll('button')).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+f)));
