@@ -287,6 +287,7 @@ export function buildRice(T,U,art){
    for(let j=0;j<4;j++)add('orb',smoothMat,j===3?0xdacf7b:0xafb869,X+.047+j*.018,baseY+h-.018-j*.054,Z+.095,.034*weight,.05*weight,.03*weight,0,0,-.32);
   }
  }
+ const clusters=[];geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
  function tree(x,z,size,pink){
   const px=x*U,pz=z*U,y=top(x,z),bark=0x503b38;
   const palette=pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469];
@@ -300,8 +301,9 @@ export function buildRice(T,U,art){
    for(let j=0;j<5;j++){
     const [X,Y,Z]=at(xx+(HSH(x+i,j)-.5)*1.23,yy+(HSH(z+j,i)-.5)*1.0,zz+(HSH(j,x+z)-.5)*1.27),
      w=(.68+HSH(i+j,x)*.50)*size;
-    add('stone',matte,color(palette,x+i+j,z),X,Y,Z,w,w*(.45+HSH(i,z+j)*.31),w*.95,a,.20*j,.14*i);
-    if(j%2===0)add('leaf',smoothMat,color(palette,z,i+j),X+.59*size,Y+.44*size,Z+.22*size,.17*size,.082*size,.23*size,a,.53,.27);
+    clusters.push([X,Y,Z,w,color(palette,x+i+j,z),at(xx,yy,zz),0]);
+    add('oldCrown',matte,color(palette,x+i+j,z),X,Y,Z,w,w*(.45+HSH(i,z+j)*.31),w*.95,a,.20*j,.14*i);
+    if(j%2===0)add('oldDiamond',smoothMat,color(palette,z,i+j),X+.59*size,Y+.44*size,Z+.22*size,.17*size,.082*size,.23*size,a,.53,.27);
    }
   }
   visual.trees++;
@@ -404,6 +406,7 @@ export function buildRice(T,U,art){
     const t=.39+j*.106,l=HSH(i,j+.31),rr=r*t+(l-.5)*.49;
     const px=cx*rr+cz*(HSH(i,.41+j)-.5)*1.52,pz=cz*rr-cx*(HSH(i,.52+j)-.5)*1.47;
     const yy=peak+.63*Math.sin(t*Math.PI)-.51*t;
+    clusters.push([X+px,Y+yy,Z+pz,1+.32*l,color(palette,i,j),j<4?v:w,j>=2?1.15+l*1.72:0]);
     add('stone',willowLeaf,color(palette,i,j),X+px,Y+yy,Z+pz,.81+.32*l,.42+.31*l,.76+.34*l,a,.24*j,.18*i);
     if(j<2)continue;
     let prev=A(px,yy-.12,pz);
@@ -411,7 +414,7 @@ export function buildRice(T,U,art){
     for(let k=1;k<=6;k++){
      const q=k/6,dx=px+(cx*.34+.13*cz)*q*q,dz=pz+(cz*.33-.12*cx)*q*q,y=yy-hang*q;
      const next=A(dx,y,dz);
-     if(k<4)beam('wood',matte,0x8e5369,prev,next,.041);
+     if(k<4)beam('oldThread',matte,0x8e5369,prev,next,.041);
      for(const side of [-1,1]){
       add('leaf',willowLeaf,color(palette,i+j,k+side*.81),X+dx+cz*side*.17,Y+y+.03,Z+dz-cx*side*.17,.15+.065*l,.31-.13*q,.092,a,.55*side,.34*side);
      }
@@ -569,7 +572,7 @@ export function buildRice(T,U,art){
   o.receiveShadow=k!=='blade';
   for(let i=0;i<rows.length;i++){o.setMatrixAt(i,rows[i][0]);o.setColorAt(i,rows[i][1]);}
   o.computeBoundingSphere();scene.add(o);
-  o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
+  o.userData.oldLeaves=material===willowLeaf||k==="oldCrown"||k==="oldThread"||k==="oldDiamond";o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
  }
  // Falling sakura on the upper path, loose leaves and seed motes down in the valley.
  const wisps=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({transparent:false}),phone?92:164);
@@ -742,7 +745,7 @@ function textures(kind){
  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*(.18+.36*max(0.,dot(normalize(vViewPosition),normalize(mat3(viewMatrix)*vec3(1.,-.9,-.6)))));
  #include <opaque_fragment>`)};
- mass(stems,geo.blade,airy);mass(blooms,geo.leaf,airy);mass(canopies,geo.leaf,airy);
+ mass(stems,geo.blade,airy);mass(blooms,geo.leaf,airy);mass(canopies,geo.leaf,airy);const oldTips=additions.children.at(-1);
  const ears=scene.children.filter(o=>o.material===leavesMat);
  const mist=new T.Group();additions.add(mist);
  for(const [x,z,w,h] of m.beds){
@@ -821,6 +824,96 @@ function textures(kind){
  look(true);
  for(const o of scene.children)if(o.userData.carved)swaps.push([o,o.geometry,o.userData.carved,o.material]);
  for(const o of nature.children)if(o.geometry===shoreStone)swaps.push([o,shoreStone,o.material===moss?shapes.turf:shapes.pebble,o.material]);
+ // Crown sprays and feathered fronds. Each texture is drawn once, then
+ // shared across bent cards in spatial batches. Painted veins are cut out.
+ const forest=new T.Group();scene.add(forest);
+ const originalLeaves=scene.children.filter(o=>o.userData.oldLeaves);
+ originalLeaves.push(...nature.children.filter(o=>o.material===leafSpray),oldTips);
+ function foliage(f){forest.visible=f;for(const o of originalLeaves)o.visible=!f}
+ const forestBins=new Map();
+ function sprig(g,mat,x,y,z,w,h,d,yaw,pitch,roll,tint){
+  const key=bucket(x,z)+'/'+g.id+'/'+mat.id;
+  if(!forestBins.has(key))forestBins.set(key,{g,mat,list:[]});
+  temp.rotation.set(pitch,yaw,roll,'YXZ');temp.position.set(x,y,z);temp.scale.set(w,h,d);temp.updateMatrix();
+  forestBins.get(key).list.push([temp.matrix.clone(),new T.Color(tint)])
+ }
+ function foliagePaint(type){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
+  const c=canvas.getContext('2d');let n=0;
+  const rnd=()=>HSH(++n,18.3);
+  function leaf(x,y,angle,len,width,L){
+   c.save();c.translate(x,y);c.rotate(angle);
+   const shade=l=>'rgb('+[249,255,237].map(v=>Math.min(255,Math.round(v*l))).join(',')+')';
+   c.fillStyle=shade(L);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(.26*len,-width,.72*len,-.41*width,len,-2);c.quadraticCurveTo(len*.52,width,0,0);c.fill();
+   c.fillStyle=shade(L*.78);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(.47*len,-.11*width,len,-2);c.quadraticCurveTo(len*.52,width,0,0);c.fill();c.restore()
+  }
+  if(type==='fern'||type==='lace'){
+   for(let j=0;j<(type==='fern'?1:7);j++){
+    const start=type==='fern'?256:65+j*61,len=type==='fern'?460:265+190*rnd(),bend=rnd()*55-26;
+    c.lineWidth=4;c.strokeStyle='#c9cfad';c.beginPath();c.moveTo(start,507);c.lineTo(start+bend,507-len);c.stroke();
+    for(let i=1;i<=18;i++)for(const side of [-1,1]){
+     const t=i/19,l=(type==='fern'?203:54)*Math.pow(1-t,.56)*(.75+.33*rnd());
+     leaf(start+t*bend,507-t*len+side*4,-1.57+side*(1.12-.48*t),l,Math.min(l*.44,type==='fern'?35:23),.57+.38*t+.16*rnd())
+    }
+   }
+  }else{
+   for(let j=0;j<39;j++){
+    const a=2.4*j,r=Math.sqrt(rnd()),x=256+169*r*Math.cos(a),y=254+163*r*Math.sin(a);
+    for(let i=0;i<7;i++)leaf(x+32*rnd()-16,y+26*rnd()-13,a+2.4*i,28+44*rnd(),19+24*rnd(),.49+.44*(1-y/512)+.29*rnd())
+   }
+  }
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+  const mat=new T.MeshLambertMaterial({map:tex,alphaTest:.37,side:T.DoubleSide});
+  mat.onBeforeCompile=s=>{
+   s.uniforms.swayTime=clock;
+   s.vertexShader='uniform float swayTime;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    vec4 mvPosition=instanceMatrix*vec4(transformed,1.);
+    float drift=sin(mvPosition.x*.83+mvPosition.z*.46+swayTime*1.35);
+    mvPosition.x+=uv.y*uv.y*(.063*drift+.024*sin(swayTime*2.7+mvPosition.z));
+    mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 sunRay=mat3(viewMatrix)*normalize(vec3(-18.,17.,11.));
+    float warm=pow(max(0.,dot(-normalize(vViewPosition),sunRay)),3.);
+    outgoingLight=outgoingLight*.56+diffuseColor.rgb*(vec3(.59,.59,.56)+vec3(.69,.45,.17)*warm);
+    #include <opaque_fragment>`)
+  };return mat
+ }
+ const fan=foliagePaint('crown'),lace=foliagePaint('lace'),fern=foliagePaint('fern');
+ const spray=new T.PlaneGeometry(1,1,3,3),frond=new T.PlaneGeometry(1,1,1,5).translate(0,.5,0);
+ for(const g of [spray,frond]){
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getY(i);p.setZ(i,g===spray?-.46*(u*u+v*v):v*v*.53)}
+  g.computeVertexNormals()
+ }
+ const twig=new T.CylinderGeometry(.24,1,1,6),twigMat=new T.MeshStandardMaterial({roughness:1});
+ function fork(a,b,width){
+  const vec=b.clone().sub(a),mid=a.clone().lerp(b,.5),length=vec.length();
+  const rot=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(up,vec.normalize()),'YXZ');
+  sprig(twig,twigMat,mid.x,mid.y,mid.z,width,length,width,rot.y,rot.x,rot.z,0x714939)
+ }
+ for(const [x,y,z,w,c,origin,drop] of clusters){
+  const end=new T.Vector3(x,y,z),start=new T.Vector3(...origin),mid=start.clone().lerp(end,.58);
+  mid.y-=.15*w;fork(start,mid,w*.072);fork(mid,end,w*.042);
+  fork(mid,end.clone().add(new T.Vector3(.32*w,.25*w,-.24*w)),w*.026);
+  for(let i=0;i<5;i++){
+   const a=i*2.4+x+z,h=(i-2)*.23,rad=i===4?.05:.47*w,tint=new T.Color(c).lerp(new T.Color(c).r>new T.Color(c).g?new T.Color(0xff9fb7):new T.Color(0x87bd52),.28).multiplyScalar(1.02+h*.63);
+   sprig(spray,fan,x+Math.sin(a)*rad,y+h*w,z+Math.cos(a)*rad,w*1.72,w*1.22,w,a,-.23-i*.29,.47*Math.sin(i+x),tint)
+  }
+  if(drop)for(let j=0;j<3;j++)
+   sprig(frond,lace,x+.23*Math.sin(j*2),y+.21,z+.28*Math.cos(j*2),.96,drop*(.76+.26*HSH(j,x)),.43,j*2+x,3.05,.12*Math.sin(z+j),c)
+ }
+ for(const [x,z,size] of [...pointTree,[57,58,1.55]])for(let i=0;i<12;i++){
+  const a=i*2.4+x,r=(.53+HSH(i,z)*1.12)*size,u=x+r*Math.sin(a)/U,v=z+r*Math.cos(a)/U;
+  if(!inside(u,v)||wet(u,v)||road(u,v)||Math.abs(top(u,v)-top(x,z))>.3)continue;
+  const h=(.38+.53*HSH(x,i+.12))*size;
+  for(let j=0;j<8;j++)sprig(frond,fern,u*U,top(u,v)-.04,v*U,h*.58,h*(.63+.42*HSH(j,z)),h,a+j*2.4,.09+j*.142,.13*Math.sin(j),[0x90ba49,0x457a42,0x639e4b,0xb4cd55][j%4]);
+  if(i%3===0)for(let j=0;j<5;j++)sprig(spray,fan,u*U+.25*Math.sin(j*2),top(u,v)+h*.4,v*U+.23*Math.cos(j*2),h*.87,h*.86,h,j*2,-.68,0,0x588543)
+ }
+ for(const {g,mat,list} of forestBins.values()){
+  const o=new T.InstancedMesh(g,mat,list.length);
+  list.forEach(([mx,c],i)=>{o.setMatrixAt(i,mx);o.setColorAt(i,c)});
+  o.receiveShadow=true;o.castShadow=g===spray||g===twig;o.computeBoundingSphere();forest.add(o)
+ }
  let enabled=true,lastReflection=-10;
  function season(f){
  nature.visible=f;f=true;enabled=f;additions.visible=f;lastReflection=-10;
@@ -840,7 +933,7 @@ function textures(kind){
  for(const o of waterObjects)o.visible=false;
  additions.visible=false;renderer.setRenderTarget(target);renderer.render(scene,mirror)}
  finally{renderer.setRenderTarget(old);renderer.clippingPlanes=clips;renderer.shadowMap.autoUpdate=auto;additions.visible=true;for(const o of waterObjects)o.visible=true}}
- return {scene,light,map,animate,visual,look,season,reflect,relief};
+ return {scene,light,map,animate,visual,look,season,reflect,relief,foliage};
 }
 
 export function jumpSurface(x,z){
