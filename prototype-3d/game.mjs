@@ -1132,9 +1132,9 @@ function morning(env){
 
 let enhanced=true,applied=null,stamp=0,nFrames=0;
 const panel=document.createElement('div');panel.id='rice-look';panel.hidden=true;
-panel.innerHTML='<button>Fase 2.5</button><button>Fase 3</button><span>FPS</span>';document.body.append(panel);
+panel.innerHTML='<button>Fase 3</button><button>Fase 4</button><span>FPS</span>';document.body.append(panel);
 function applyLook(f){
- enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(f);applied=f;
+ enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(true);riceEnv.relief(f);applied=f;
  Array.from(panel.querySelectorAll('button')).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+f)));
  stamp=performance.now();nFrames=0}
 panel.children[0].onclick=()=>applyLook(false);panel.children[1].onclick=()=>applyLook(true);
@@ -1158,7 +1158,7 @@ function renderRice(dt){
   riceMapTimer=time+.12;riceMini(a,b);
   $('guide').textContent=hypot(a-riceWillow.x,b-riceWillow.z)<7?(riceEnv.viego?'Sauce rosa · Viego':'Sauce rosa'):b<9?'Paso norte · Placidium':hypot(a-14,b-15)<6?'Casa de los bancales':b>70?'Salida sur · el camino continúa fuera de esta demo':b>52?'Bancales bajos · acequias y compuertas':b>37?'Bancales del valle':'Terrazas altas · senderos y puentes';
  }
- dawn(enhanced);riceEnv.reflect(R,C,a,b);{riceEnv.light.position.set(p.x-18,p.y+17,p.z+11);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08}
+ dawn(true);riceEnv.reflect(R,C,a,b);{riceEnv.light.position.set(p.x-18,p.y+17,p.z+11);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08}
  R.render(riceEnv.scene,C);R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1;
 }
 function renderPlacidiumLinked(dt){
