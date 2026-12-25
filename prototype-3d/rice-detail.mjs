@@ -287,7 +287,7 @@ export function buildRice(T,U,art){
    for(let j=0;j<4;j++)add('orb',smoothMat,j===3?0xdacf7b:0xafb869,X+.047+j*.018,baseY+h-.018-j*.054,Z+.095,.034*weight,.05*weight,.03*weight,0,0,-.32);
   }
  }
- const clusters=[];geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
+ const joints=[],clusters=[];geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
  function tree(x,z,size,pink){
   const px=x*U,pz=z*U,y=top(x,z),bark=0x503b38;
   const palette=pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469];
@@ -400,6 +400,7 @@ export function buildRice(T,U,art){
    const u=A(cx*.4,2.9+HSH(i,.21)*1.32,cz*.39),v=A(cx*r*.57,peak+.32,cz*r*.54),
     w=A(cx*r,peak-.27,cz*r*.92);
    beam('limb',matte,bark,u,v,.24+.14*HSH(i,3));
+   joints.push([u,v,.24+.14*HSH(i,3)]);
    beam('limb',matte,inner,v,w,.19+.10*HSH(i,.9));
    beam('root',matte,bark,A(0,.39,0),A(cx*.95,-.045,cz*.89),.23);
    for(let j=0;j<7;j++){
@@ -890,6 +891,14 @@ function textures(kind){
   const vec=b.clone().sub(a),mid=a.clone().lerp(b,.5),length=vec.length();
   const rot=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(up,vec.normalize()),'YXZ');
   sprig(twig,twigMat,mid.x,mid.y,mid.z,width,length,width,rot.y,rot.x,rot.z,0x714939)
+ }
+ // Tuck the bases of the willow limbs into its leaning trunk.
+ const collar=new T.SphereGeometry(1,12,9);
+ for(const [u,v,r] of joints){
+  const a=new T.Vector3(...u),b=new T.Vector3(...v),base=a.clone().set(willow.x*U+.29,a.y-.72,willow.z*U+.15);
+  const tip=a.clone().lerp(b,.19),dir=tip.clone().sub(base),center=base.clone().lerp(tip,.54);
+  const rot=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(up,dir.clone().normalize()),'YXZ');
+  sprig(collar,twigMat,center.x,center.y,center.z,r*1.58,dir.length()*.72,r*1.58,rot.y,rot.x,rot.z,0x563339)
  }
  for(const [x,y,z,w,c,origin,drop] of clusters){
   const end=new T.Vector3(x,y,z),start=new T.Vector3(...origin),mid=start.clone().lerp(end,.58);
