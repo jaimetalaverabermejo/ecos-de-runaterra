@@ -199,9 +199,26 @@ export function buildRice(T,U,art){
   limb:carve('limb',11,[[-.53,0,.65],[-.5,1.37,.77],[-.29,1.1,.95],[.02,.92,1.1],[.28,.67,1.13],[.49,.47,1.1],[.52,0,1]]),
   root:carve('root',10,[[-.54,0,.7],[-.5,1.61,.91],[-.26,1.34,.99],[.09,.93,1.09],[.57,.79,.94],[1.02,0,.7]])
  };
+ const underGrowthMix={value:0};
+ function patina(mat){
+  mat.onBeforeCompile=s=>{
+   s.uniforms.growth=underGrowthMix;
+   s.vertexShader='varying vec3 mPos;varying float mHeight;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   mPos=(instanceMatrix*vec4(position,1.)).xyz;mHeight=position.y+(length(instanceMatrix[1].xyz)<2.57||length(instanceMatrix[0].xyz)<.39?1.8:0.);`);
+   s.fragmentShader='uniform float growth;varying vec3 mPos;varying float mHeight;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float n1=sin(mPos.x*6.9+mPos.z*5.+sin(mPos.y*7.))+cos(mPos.z*11.-mPos.x*4.);
+   float n2=sin(mPos.x*38.+mPos.z*23.)*cos(mPos.z*42.+mPos.y*36.);
+   float h6=mHeight+.105*n1+.072*n2;
+   float coverage=diffuseColor.r>diffuseColor.g*1.12?1.-smoothstep(-.34,-.13,h6):smoothstep(.26,.65,h6-1.8*step(1.2,mHeight));
+   vec3 mossTone=mix(vec3(.052,.109,.032),vec3(.236,.326,.065),clamp(.45+.21*n1+.21*n2,0.,1.));
+   diffuseColor.rgb=mix(diffuseColor.rgb,mossTone,growth*coverage*.82);`)
+  }
+ }
  function relief(active){
   for(const [mesh,original,shape,material] of swaps){
-   if(active&&!tinted.has(material)){const mat=material.clone();mat.vertexColors=true;tinted.set(material,mat)}
+   if(active&&!tinted.has(material)){const mat=material.clone();mat.vertexColors=true;patina(mat);tinted.set(material,mat)}
    mesh.material=active?tinted.get(material):material;
    mesh.geometry=active?shape:original;
    mesh.computeBoundingSphere()
@@ -227,9 +244,10 @@ export function buildRice(T,U,art){
   temp.position.set(x,y,z);temp.quaternion.setFromUnitVectors(up,v.normalize());temp.scale.set(w,ll,d);temp.updateMatrix();
   parts.get(key).rows.push([temp.matrix.clone(),new T.Color(c)]);visual.props++;
  }
+ let surfacePass=0;const dryMeshes=[];
  function face(verts,colors,uvs,water,x,z){
-  const key=bucket(x*U,z*U)+(water?'w':'g');
-  if(!surfaces.has(key))surfaces.set(key,{pos:[],cols:[],uv:[],water});
+  const key=bucket(x*U,z*U)+(water?'w':'g')+surfacePass;
+  if(!surfaces.has(key))surfaces.set(key,{pos:[],cols:[],uv:[],water,surfacePass});
   const o=surfaces.get(key);
   for(const i of [0,2,1,1,2,3]){
    o.pos.push(...verts[i]);let c=colors[i];o.cols.push(c.r,c.g,c.b);o.uv.push(...uvs[i]);
@@ -287,7 +305,7 @@ export function buildRice(T,U,art){
    for(let j=0;j<4;j++)add('orb',smoothMat,j===3?0xdacf7b:0xafb869,X+.047+j*.018,baseY+h-.018-j*.054,Z+.095,.034*weight,.05*weight,.03*weight,0,0,-.32);
   }
  }
- const joints=[],clusters=[];geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
+ const joints=[],clusters=[];geo.dryBud=geo.leaf;geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
  function tree(x,z,size,pink){
   const px=x*U,pz=z*U,y=top(x,z),bark=0x503b38;
   const palette=pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469];
@@ -311,7 +329,12 @@ export function buildRice(T,U,art){
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
   const i=x+z*W,p=m.Paths[i],o=m.Obstacles[i],bed=!!wheat(x+.5,z+.5),water=m.Agua[i]||bed;
   let kind=p?(water?3:1):bed?4:m.Agua[i]?2:cliff(o)?5:0;
-  surf(x,z,kind,(p||water)?2:1);
+  if(p||water)surf(x,z,kind,2);
+  else{
+   // Match both endpoints and the midpoint along each sloping road edge.
+   surfacePass=1;surf(x,z,kind,1);
+   surfacePass=2;surf(x,z,kind,2);surfacePass=0
+  }
   let y=top(x+.5,z+.5),[X,Z]=loc(x+.5,z+.5);
   const jp=HSH(x,z);
   if(kind===1){
@@ -354,12 +377,12 @@ export function buildRice(T,U,art){
     if(u<.19){add('stone',rockMat,color(edges,x,z+j),a*U,top(a,b)+.13,b*U,.31,.24,.33,j);continue}
     const h=(high?.41:.20)+u*(high?.39:.22);
     for(let k=0;k<3;k++)add('blade',leavesMat,color(grasses,x+j+k,z),a*U,top(a,b)-.02,b*U,.14,h,.08,k*2.44+j,.47,k*.30-.28);
-    if(u>.84)add('leaf',smoothMat,color([0xffc982,0xeeb0ae,0xf1edc1],x+j,z),a*U,top(a,b)+h*.78,b*U,.078,.073,.075,j);
+    if(u>.84)add('dryBud',smoothMat,color([0xffc982,0xeeb0ae,0xf1edc1],x+j,z),a*U,top(a,b)+h*.78,b*U,.078,.073,.075,j);
    }
   }
   if(!water&&!p&&!o&&!m.Structures[i]&&jp>.91&&cardinal.every(([a,b])=>!road(x+.5+a,z+.5+b))){
    for(let j=0;j<4;j++)add('stone',matte,color([0x4c7550,0x598955,0x709a53,0x8db065],x+j,z),X+(j%2-.5)*.49,y+.31+(j%3)*.10,Z+(j*.61%1-.5)*.65,.43+.12*j,.34,.43,j);
-   if(x%4===0)for(let j=0;j<4;j++)add('leaf',smoothMat,j%2?0xf9db87:0xea9ea0,X+Math.sin(j*2.4)*.50,y+.62,Z+Math.cos(j*2.4)*.5,.105,.086,.10,j);
+   if(x%4===0)for(let j=0;j<4;j++)add('dryBud',smoothMat,j%2?0xf9db87:0xea9ea0,X+Math.sin(j*2.4)*.50,y+.62,Z+Math.cos(j*2.4)*.5,.105,.086,.10,j);
   }
   if(!water&&!p&&!cliff(o)&&(m.GroundDetails[i]>=2320||m.Ledges_down[i])){
    let a=x+.52,b=z+.64;
@@ -559,13 +582,13 @@ export function buildRice(T,U,art){
  }
  const apron=new T.Mesh(new T.PlaneGeometry((W+150)*U,(H+150)*U),new T.MeshStandardMaterial({color:0x667c69,roughness:.97}));
  apron.rotation.x=-Math.PI/2;apron.position.set(W*U/2,-1.92,H*U/2);apron.receiveShadow=true;scene.add(apron);
- for(const {pos,cols,uv,water} of surfaces.values()){
+ for(const {pos,cols,uv,water,surfacePass} of surfaces.values()){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setAttribute('color',new T.Float32BufferAttribute(cols,3));
   g.computeVertexNormals();
-  const o=new T.Mesh(g,water?waterMat:landMat);o.receiveShadow=!water;scene.add(o);
+  const o=new T.Mesh(g,water?waterMat:landMat);o.receiveShadow=!water;scene.add(o);if(surfacePass)dryMeshes.push([o,surfacePass===2]);
  }
  for(const {k,material,rows} of parts.values()){
   const o=new T.InstancedMesh(geo[k],material,rows.length);
@@ -573,7 +596,7 @@ export function buildRice(T,U,art){
   o.receiveShadow=k!=='blade';
   for(let i=0;i<rows.length;i++){o.setMatrixAt(i,rows[i][0]);o.setColorAt(i,rows[i][1]);}
   o.computeBoundingSphere();scene.add(o);
-  o.userData.oldLeaves=material===willowLeaf||k==="oldCrown"||k==="oldThread"||k==="oldDiamond";o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
+  o.userData.dryBud=k==='dryBud';o.userData.oldLeaves=material===willowLeaf||k==="oldCrown"||k==="oldThread"||k==="oldDiamond";o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
  }
  // Falling sakura on the upper path, loose leaves and seed motes down in the valley.
  const wisps=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({transparent:false}),phone?92:164);
@@ -666,9 +689,9 @@ function textures(kind){
  const ground=new T.MeshStandardMaterial({...soil,roughness:1});ground.normalScale.setScalar(.52);
  for(const t of Object.values(soil))t.repeat.set(2,2);
  ground.onBeforeCompile=s=>{
- s.uniforms.biome={value:atlas};
+ s.uniforms.biome={value:atlas};s.uniforms.edgeBlend=underGrowthMix;
  s.vertexShader='varying vec2 worldField;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldField=position.xz/vec2('+W*U+','+H*U+');');
- s.fragmentShader='uniform sampler2D biome; varying vec2 worldField;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec4 earth=texture2D(biome,worldField);diffuseColor.rgb*=pow(earth.rgb,vec3(2.2));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.46+.54*earth.a;')};
+ s.fragmentShader='uniform float edgeBlend; uniform sampler2D biome; varying vec2 worldField;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec2 uv6=worldField*vec2(64.,76.);vec2 warp6=sin(uv6.yx*12.+cos(uv6*7.))*.0013+sin(uv6*32.)*.00054;vec4 earth=texture2D(biome,worldField+edgeBlend*warp6);float grit6=sin(uv6.x*126.+sin(uv6.y*99.))*cos(uv6.y*156.);earth.rgb*=1.+edgeBlend*(.046*grit6+.052*sin(uv6.x*4.3+uv6.y*2.7));diffuseColor.rgb*=pow(earth.rgb,vec3(2.2));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.46+.54*earth.a;')};
  const wood2=new T.MeshStandardMaterial({...timber,roughness:1});wood2.normalScale.setScalar(.55);
  wood2.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
  vec2 grain=length(instanceMatrix[0].xyz)<length(instanceMatrix[2].xyz)?uv.yx:uv;
@@ -746,7 +769,7 @@ function textures(kind){
  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*(.18+.36*max(0.,dot(normalize(vViewPosition),normalize(mat3(viewMatrix)*vec3(1.,-.9,-.6)))));
  #include <opaque_fragment>`)};
- mass(stems,geo.blade,airy);mass(blooms,geo.leaf,airy);mass(canopies,geo.leaf,airy);const oldTips=additions.children.at(-1);
+ mass(stems,geo.blade,airy);mass(blooms,geo.leaf,airy);const oldBloom=additions.children.at(-1);mass(canopies,geo.leaf,airy);const oldTips=additions.children.at(-1);
  const ears=scene.children.filter(o=>o.material===leavesMat);
  const mist=new T.Group();additions.add(mist);
  for(const [x,z,w,h] of m.beds){
@@ -923,6 +946,113 @@ function textures(kind){
   list.forEach(([mx,c],i)=>{o.setMatrixAt(i,mx);o.setColorAt(i,c)});
   o.receiveShadow=true;o.castShadow=g===spray||g===twig;o.computeBoundingSphere();forest.add(o)
  }
+ // Ground cover follows the JO04 masks; small details are batched by terrain cell.
+ const undergrowth=new T.Group();additions.add(undergrowth);
+ const dryBuds=scene.children.filter(o=>o.userData.dryBud);function floorLook(f){for(const [mesh,newPass] of dryMeshes)mesh.visible=f===newPass;oldBloom.visible=!f;for(const o of dryBuds)o.visible=!f;underGrowthMix.value=Number(f);undergrowth.visible=f}
+ function meadowTexture(kind){
+  const cv=document.createElement('canvas');cv.width=cv.height=384;
+  const c=cv.getContext('2d');let seed=47;
+  const rand=()=>HSH(++seed,kind+31);
+  if(kind)for(let i=0;i<7;i++){
+   const x=64+rand()*250,y=22+rand()*145;
+   c.strokeStyle='#668444';c.lineWidth=4;c.beginPath();c.moveTo(x+15,384);c.quadraticCurveTo(x-23,202,x,y);c.stroke();
+   for(let j=0;j<5;j++){
+    const a=1.257*j+i;c.fillStyle=kind===1?(j%2?'#fffde5':'#ffeba0'):(j%2?'#f4b4ec':'#d7bcff');
+    c.beginPath();c.ellipse(x+Math.cos(a)*10,y+Math.sin(a)*8,10,6,a,0,6.29);c.fill()
+   }
+   c.fillStyle='#ffae30';c.beginPath();c.arc(x,y,5,0,6.29);c.fill()
+  }
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
+  const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.42});
+  mat.onBeforeCompile=s=>{
+   s.uniforms.gust=clock;
+   s.vertexShader='uniform float gust;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   vec4 mvPosition=instanceMatrix*vec4(transformed,1.);
+   mvPosition.x+=uv.y*uv.y*(.048*sin(dot(mvPosition.xz,vec2(.86,.43))-gust*1.76)+.016*cos(gust*3.+mvPosition.z*4.));
+   mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
+   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight=outgoingLight*.61+diffuseColor.rgb*.42;
+    #include <opaque_fragment>`)
+  };return mat
+ }
+ // Taper each blade separately, rooting it below the local ground plane.
+ const stalks=new T.BufferGeometry(),pts=[],shades=[],idx=[];
+ for(let i=0;i<23;i++){
+  const a=i*2.4,r=.37*Math.sqrt(HSH(i,71)),x=r*Math.sin(a),z=r*Math.cos(a);
+  const h=(.61+HSH(i,72)*.44)*(1-r*.97),w=.016+.028*HSH(i,73),rot=i*4.13;
+  const dx=w*Math.cos(rot),dz=w*Math.sin(rot),b=pts.length/3,lit=.78+.38*HSH(i,74);
+  pts.push(x-dx,-.12,z-dz,x+dx,-.12,z+dz,x*1.14-dx*.63,h*.61,z*1.14-dz*.63,x*1.14+dx*.63,h*.61,z*1.14+dz*.63,x*1.51+.055,h,z*1.51);
+  shades.push(.19,.28,.14,.19,.28,.14,.58*lit,.79*lit,.43,.58*lit,.79*lit,.43,1,1,.71);
+  idx.push(b,b+2,b+1,b+1,b+2,b+3,b+2,b+4,b+3)
+ }
+ stalks.setAttribute('position',new T.Float32BufferAttribute(pts,3));stalks.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+ stalks.setIndex(idx);stalks.computeVertexNormals();
+ const herb=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ herb.onBeforeCompile=s=>{
+  s.uniforms.gust=clock;
+  s.vertexShader='uniform float gust;\n'+s.vertexShader.replace('#include <project_vertex>',`
+  vec4 mvPosition=instanceMatrix*vec4(transformed,1.);
+  mvPosition.x+=position.y*position.y*.078*sin(mvPosition.x*.94+mvPosition.z*.5-gust*1.76);
+  mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`);
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+  outgoingLight=outgoingLight*.57+diffuseColor.rgb*.47;
+  #include <opaque_fragment>`)
+ };
+ const tufts=[null,meadowTexture(1),meadowTexture(2)],petal=new T.SphereGeometry(1,6,3),debris=new T.MeshLambertMaterial();
+ const meadow=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);
+ forestBins.clear();
+ function clearSoil(x,z){
+  if(!inside(x,z)||wet(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))return false;
+  const t=m.Paths[ix(x,z)];
+  return !(t>=2369&&t<=2374)&&!m.bridges.some(([a,b,w,h])=>x>a-.12&&x<a+w+.12&&z>b-.12&&z<b+h+.12)
+ }
+ function soilHeight(x,z){
+  const a=Math.floor(x),b=Math.floor(z),n=2;
+  let u=(x-a)*n,v=(z-b)*n,i=a+Math.floor(u)/n,j=b+Math.floor(v)/n;u%=1;v%=1;
+  const y=(s,t)=>fieldVert(i+s/n,j+t/n,a,b,false,false);
+  return u+v<=1?y(0,0)*(1-u-v)+y(1,0)*u+y(0,1)*v:y(1,1)*(u+v-1)+y(1,0)*(1-v)+y(0,1)*(1-u)
+ }
+ for(let i=1;i<W-1;i++)for(let j=1;j<H-1;j++){
+  if(!clearSoil(i+.5,j+.5))continue;
+  const path=road(i+.5,j+.5);
+  for(let k=0;k<15;k++){
+   const x=i+HSH(i+k,j+.84),z=j+HSH(j-k,i+.41),g=HSH(x,z),a=g*6.28;
+   const border=cardinal.some(([dx,dz])=>!!road(x+dx*.23,z+dz*.23)!==!!path);
+   const patch=.5+.24*Math.sin(x*3.1+z*2.35)+.21*Math.sin(z*4.1-x*.98)+.1*Math.sin(x*16+z*8);
+   if(path&&!border&&g>.19)continue;
+   const X=x*U,Z=z*U,y=soilHeight(x,z);
+   if(path&&(!border||g<.27)){
+    const r=.021+.073*HSH(z,x);
+    sprig(petal,debris,X,y+.009,Z,r,.012+r*.17,r*.67,a,0,0,[0xa89670,0x806344,0xb5a98b,0x725742][k%4]);continue
+   }
+   if(!border&&HSH(x+1,z)>.29+patch*.82)continue;
+   const flower=!path&&patch>.55&&HSH(x,z+3)>.76;
+   const kind=flower?(Math.sin(x*2+z)>0?1:2):0;
+   const h=(.13+.34*patch+.15*HSH(x+5,z))*(path?.48:flower?1.31:1);
+   const tint=[0x9abb50,0x71ac57,0xa9bf58,0xb6ca63][k%4];
+   const width=.44+.39*patch;
+   sprig(stalks,herb,X,y-.005,Z,width,h*1.1,width,a,0,0,tint);
+   if(!flower)continue;
+   for(let p=0;p<2;p++)sprig(meadow,tufts[kind],X,y-.029,Z,.36+.46*patch,h*(1-p*.17),1,a+p*1.57,-.1,.09*Math.cos(k),0xffffff)
+  }
+ }
+ for(const [x,z,size,pink] of [...pointTree,[57,58,1.8,true]]){
+  for(let i=0;i<(pink?265:46);i++){
+   const a=HSH(x+i,z)*6.283,r=(.56+HSH(z+i,x+.6)*2.85)*size;
+   const u=x+(r*Math.cos(a)+.21*r)/U,v=z+r*Math.sin(a)/U;
+   if(!clearSoil(u,v))continue;
+   const y=soilHeight(u,v),l=.032+.052*HSH(i,z);
+   const tint=pink?[0xff91b7,0xffc7cf,0xffdae0,0xe86386]:[0xbc743e,0xd7a254,0x94763b,0x8e903e];
+   sprig(petal,debris,u*U,y+.013,v*U,l,.012,l*.62,a+i,.05,.06,tint[i%4]);
+   if(i%11===0)sprig(petal,debris,u*U+.052,y+.018,v*U+.034,l*.84,.012,l*.54,a+1.9,0,0,tint[(i+1)%4])
+  }
+ }
+ for(const {g,mat,list} of forestBins.values()){
+  const o=new T.InstancedMesh(g,mat,list.length);
+  list.forEach(([mx,c],i)=>{o.setMatrixAt(i,mx);o.setColorAt(i,c)});
+  o.computeBoundingSphere();o.receiveShadow=true;undergrowth.add(o)
+ }
+ forestBins.clear();
  let enabled=true,lastReflection=-10;
  function season(f){
  nature.visible=f;f=true;enabled=f;additions.visible=f;lastReflection=-10;
@@ -930,6 +1060,10 @@ function textures(kind){
  for(const o of ears)o.material=f?airy:leavesMat;
  scene.fog.density=f?.016:.013;scene.fog.color.set(f?0xb2d1d1:0x97bccc)}
  function reflect(renderer,camera,x,z){
+ if(undergrowth.visible)for(const o of undergrowth.children){
+  const sphere=o.boundingSphere;
+  o.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+(phone?21:34))**2
+ }
  if(!enabled||phone||elapsed-lastReflection<.065)return;
  lastReflection=elapsed;const level=base(x,z)-.39;planeY.value=level;
  mirror.copy(camera);mirror.position.y=2*level-camera.position.y;
@@ -942,7 +1076,7 @@ function textures(kind){
  for(const o of waterObjects)o.visible=false;
  additions.visible=false;renderer.setRenderTarget(target);renderer.render(scene,mirror)}
  finally{renderer.setRenderTarget(old);renderer.clippingPlanes=clips;renderer.shadowMap.autoUpdate=auto;additions.visible=true;for(const o of waterObjects)o.visible=true}}
- return {scene,light,map,animate,visual,look,season,reflect,relief,foliage};
+ return {scene,light,map,animate,visual,look,season,reflect,relief,foliage,floorLook};
 }
 
 export function jumpSurface(x,z){
