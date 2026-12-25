@@ -547,7 +547,84 @@ export function buildRice(T,U,art){
   ctx.fillStyle=m.Paths[i]?(m.Agua[i]?'#a87854':'#d6b989'):wheat(x+.5,z+.5)?'#93a962':m.Agua[i]?'#538e93':m.Structures[i]?'#ad7460':m.Obstacles[i]?'#465e4f':m.TallGrass[i]?'#71944d':'#687f50';
   ctx.fillRect(x,z,1,1);
  }
- return {scene,light,map,animate,visual};
+function createLook(){
+ const {min,max,abs,sin,hypot}=Math,clamp=sat;
+function textures(kind){
+ const n=256,N=n*n,h=new Float32Array(N),al=new Uint8Array(N*4),nor=new Uint8Array(N*4),rm=new Uint8Array(N*4);
+ function value(x,y){let a=Math.imul(x,99713)^Math.imul(y,46751);a=Math.imul(a^(a>>>13),1597334677);return ((a^(a>>>16))>>>0)/4294967296-.5}
+ function noise(x,y,w,b=w){x*=w;y*=b;let i=Math.floor(x),j=Math.floor(y),v=x-i,u=y-j;v=v*v*(3-2*v);u=u*u*(3-2*u);let c=(i+w)%w,d=(j+b)%b,e=(c+1)%w,f=(d+1)%b;return (value(c,d)*(1-v)+value(e,d)*v)*(1-u)+(value(c,f)*(1-v)+value(e,f)*v)*u}
+ for(let i=0;i<N;i++){
+ let x=i%n/n,y=(i/n|0)/n,a=noise(x,y,5),b=noise(x,y,16),c=noise(x,y,48),d=value(i%n,i/n|0),v=.79+a*.17+b*.17+c*.21+d*.13,r=.85+.22*c;
+ if(kind===1){
+ let t=y+.08*noise(x,y,2,6)+.012*noise(x,y,5,14),g=noise(x,t,6,103),f=Math.pow(.5+.5*sin(t*100.531+3*a),7);
+ let edge=min(x,1-x,y,1-y),seam=clamp(edge*75,0,1);
+ v=(.86+.22*noise(x,t,4,19)+.2*g-.17*f+.07*d+.095*Math.exp(-((edge-.028)**2)*3200))*(.45+.55*seam);
+ r=.61+.27*g+.2*f+.12*a;h[i]=.21*g-.17*f+.53*seam;
+ }else if(kind===2){v=.8+.23*a+.32*b+.22*c+.12*d;h[i]=v*.4;r=.78+.12*c}
+ else if(kind===3){v=.85+.15*a+.19*b+.09*d;h[i]=.2*noise(x,y,4,20)+.06*c;r=.39+.11*a+.09*c}
+ else h[i]=a*.42+b*.4+c*.32+d*.14;
+ for(let j=0;j<3;j++){al[i*4+j]=clamp(v*255,0,255);rm[i*4+j]=clamp(r*255,0,255)}
+ al[i*4+3]=rm[i*4+3]=255;
+ }
+ for(let i=0;i<N;i++){let x=(h[i%n?i-1:i+n-1]-h[(i+1)%n?i+1:i-n+1])*2,y=(h[(i+N-n)%N]-h[(i+n)%N])*2,k=127/hypot(x,y,1);nor.set([128+x*k,128+y*k,128+k,255],i*4)}
+ function tex(ar){let t=new T.DataTexture(ar,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
+ return {map:tex(al),normalMap:tex(nor),roughnessMap:tex(rm)}
+}
+ const [soil,timber,rock]=[0,1,2].map(textures);
+ const n=20,w=W*n,h=H*n,field=new Uint8Array(w*h*4);
+ function sample(fn,x,z){
+ let i=Math.floor(x),j=Math.floor(z),u=x-i,v=z-j;
+ return lerp(lerp(+!!fn(i,j),+!!fn(i+1,j),u),lerp(+!!fn(i,j+1),+!!fn(i+1,j+1),u),v)}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+ let x=i/n,z=j/n,a=sin(x*1.7+sin(z*2.7))*Math.cos(z*2.12+x*.65),b=sin(x*7.9+z*2.3)*sin(z*9.41-x*1.28),d=HSH(i,j)-.5;
+ let u=x-.5+.117*a+.06*b+.08*d,v=z-.5+.11*Math.cos(x*3.1+z*4.3)+.07*b+.08*d;
+ let track=smooth(sat((sample(road,u,v)-.24)*1.93,0,1)),humidity=sample(wet,u,v);
+ let t=(j*w+i)*4,patch=.5+.24*a+.14*b+.14*d+.18*sin(x*.81+z*.55),k=(.9+.20*patch+.105*d)*(1-.5*humidity);
+ if(track>.5&&d>.476)k*=1.13;
+ field[t]=min(255,k*lerp(64+patch*62,174+27*patch,track));
+ field[t+1]=min(255,k*lerp(103+patch*49,128+41*patch,track));
+ field[t+2]=min(255,k*lerp(54+patch*12,78+37*patch,track));
+ field[t+3]=255*(1-humidity*.65);
+ }
+ function contact(x,z,r,strength){
+ x*=n;z*=n;r*=n;
+ for(let j=max(0,Math.floor(z-r));j<min(h,z+r);j++)for(let i=max(0,Math.floor(x-r));i<min(w,x+r);i++){
+ let f=1-strength*max(0,1-((x-i)**2+(z-j)**2)/(r*r))**2;
+ for(let c=0;c<3;c++)field[(j*w+i)*4+c]*=f}}
+ for(const [x,z,s] of pointTree)contact(x,z,1.35*s,.48);
+ contact(willow.x,willow.z,2.4,.5);
+ for(const {k,rows,material} of parts.values())if(material===rockMat||k==='wood'||k==='box')for(const [mat] of rows){
+ const e=mat.elements,x=e[12]/U,z=e[14]/U;if(!inside(x,z))continue;
+ const r=hypot(e[0],e[1],e[2]),y=hypot(e[4],e[5],e[6]);
+ if(r>.14&&e[13]-y<top(x,z)+.12)contact(x,z,min(1.05,.17+r*.46),.31)}
+ const atlas=new T.DataTexture(field,w,h);atlas.magFilter=T.LinearFilter;atlas.minFilter=T.LinearMipmapLinearFilter;atlas.generateMipmaps=true;atlas.needsUpdate=true;
+ const ground=new T.MeshStandardMaterial({...soil,roughness:1});ground.normalScale.setScalar(.52);
+ for(const t of Object.values(soil))t.repeat.set(2,2);
+ ground.onBeforeCompile=s=>{
+ s.uniforms.biome={value:atlas};
+ s.vertexShader='varying vec2 worldField;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldField=position.xz/vec2('+W*U+','+H*U+');');
+ s.fragmentShader='uniform sampler2D biome; varying vec2 worldField;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec4 earth=texture2D(biome,worldField);diffuseColor.rgb*=pow(earth.rgb,vec3(2.2));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.46+.54*earth.a;')};
+ const wood2=new T.MeshStandardMaterial({...timber,roughness:1});wood2.normalScale.setScalar(.55);
+ wood2.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+ vec2 grain=length(instanceMatrix[0].xyz)<length(instanceMatrix[2].xyz)?uv.yx:uv;
+ vMapUv=grain;vNormalMapUv=grain;vRoughnessMapUv=grain;`);
+ s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(1.28,1.16,.98),vec3(.69,.73,.75),smoothstep(.20,.49,abs(vMapUv.x-.5)));')};
+ const stone2=new T.MeshStandardMaterial({...rock,roughness:1});stone2.normalScale.setScalar(.85);
+ const replacements=new Map([[landMat,ground],[rockMat,stone2],[plankMat,wood2]]);
+ const objects=scene.children.filter(o=>o.isMesh).map(o=>[o,o.material,o.castShadow]);
+ const hemi=scene.children.find(o=>o.isHemisphereLight);
+ const skyData=new Uint8Array(128*64*4);
+ for(let i=0;i<8192;i++){let v=(i>>7)/64,c=new T.Color(0x415944).lerp(new T.Color(0xffecc9),sat(v*8-3.1,0,1)).lerp(new T.Color(0x6799ce),sat(v*3-1.6,0,1));skyData.set([255*c.r,255*c.g,255*c.b,255],i*4)}
+ const env=new T.DataTexture(skyData,128,64);env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true;
+ return enabled=>{
+ for(const [o,mat,cast] of objects){o.material=enabled?(replacements.get(mat)||mat):mat;o.castShadow=cast||(enabled&&o.isInstancedMesh&&(mat===rockMat||mat===matte)&&o.geometry===geo.stone)}
+ hemi.intensity=enabled?.91:1.66;hemi.color.set(enabled?0xd4e8ff:0xfffaff);hemi.groundColor.set(enabled?0x9b7664:0x828c83);
+ scene.environment=enabled?env:null;scene.environmentIntensity=.28;
+ light.color.set(enabled?0xffdda6:0xffedcd);light.intensity=enabled?3.18:2.24;light.shadow.radius=enabled?2.45:1;
+ light.shadow.normalBias=enabled?.018:.027;light.shadow.bias=enabled?-.00012:-.00022;
+ }}
+ const look=createLook();
+ return {scene,light,map,animate,visual,look};
 }
 
 export function jumpSurface(x,z){
