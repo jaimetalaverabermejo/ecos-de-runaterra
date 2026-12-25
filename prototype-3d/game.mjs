@@ -615,7 +615,13 @@ function viajeroMarcha(raw){
   j.add(obj);obj.position.sub(j.anchor)
   if(/^Bombacho|^Brazo|^Bota|^Suela|^Correa/.test(n)){
    const joint=j===L.hip?L.knee:j===L.arm?L.elbow:L.foot
-   const attr=obj.geometry.attributes.position,src=attr.array.slice(),cy=joint.anchor.y
+   // GLTFLoader can return interleaved POSITION/NORMAL/TEXCOORD attributes.
+   // Isolate only position components before editing vertices during animation.
+   const original=obj.geometry.attributes.position,xyz=new Float32Array(original.count*3)
+   for(let i=0;i<original.count;i++){xyz[i*3]=original.getX(i);xyz[i*3+1]=original.getY(i);xyz[i*3+2]=original.getZ(i)}
+   const attr=new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage);
+   obj.geometry.setAttribute('position',attr);
+   const src=xyz.slice(),cy=joint.anchor.y
    ;(L.bends??=[]).push(()=>{const a=joint.rotation.x
    for(let i=0;i<src.length;i+=3){let y=src[i+1]-cy,z=src[i+2],ang=a*clamp(.5-y/.13,0,1)
     attr.array[i+1]=cy+y*cos(ang)-z*sin(ang);attr.array[i+2]=y*sin(ang)+z*cos(ang)}
