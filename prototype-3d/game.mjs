@@ -1132,9 +1132,9 @@ function morning(env){
 
 let enhanced=true,applied=null,stamp=0,nFrames=0;
 const panel=document.createElement('div');panel.id='rice-look';panel.hidden=true;
-panel.innerHTML='<button>Fase 3</button><button>Fase 4</button><span>FPS</span>';document.body.append(panel);
+panel.innerHTML='<button>Fase 4</button><button>Fase 5</button><span>FPS</span>';document.body.append(panel);
 function applyLook(f){
- enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(true);riceEnv.relief(f);applied=f;
+ enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(true);riceEnv.relief(true);riceEnv.foliage(f);applied=f;
  Array.from(panel.querySelectorAll('button')).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+f)));
  stamp=performance.now();nFrames=0}
 panel.children[0].onclick=()=>applyLook(false);panel.children[1].onclick=()=>applyLook(true);
