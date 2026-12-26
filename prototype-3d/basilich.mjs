@@ -230,17 +230,18 @@ export function buildBasilich(T,U,art){
   `);
  };
  let newLook=true;
- function setLook(f){newLook=f;original.visible=!f;enhanced.group.visible=f;sea.material=f?newWater:oldWater;
-  light.intensity=f?3.12:2.1;light.color.set(f?0xffdbac:0xffdfb5);
-  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=f?.018:.035;
-  scene.background.set(f?0xb0bec2:0xa6a7aa);scene.fog.color.copy(scene.background);scene.fog.density=f?.0105:.0098;
-  const hemi=scene.children.find(o=>o.isHemisphereLight);hemi.intensity=f?1.28:1.34;hemi.color.set(f?0xcad4df:0xbcd2e2);hemi.groundColor.set(f?0x88705d:0x73584e);
-  scene.environment=f?enhanced.env.scene.environment:null;scene.environmentIntensity=f?.24:0;
+ function setLook(f){newLook=f;original.visible=false;enhanced.group.visible=true;enhanced.setArchitecture(f);sea.material=newWater;
+  light.intensity=3.12;light.color.set(0xffdbac);
+  light.shadow.mapSize.set(2048,2048);light.shadow.normalBias=.018;
+  scene.background.set(0xb0bec2);scene.fog.color.copy(scene.background);scene.fog.density=.0105;
+  const hemi=scene.children.find(o=>o.isHemisphereLight);hemi.intensity=1.28;hemi.color.set(0xcad4df);hemi.groundColor.set(0x88705d);
+  scene.environment=enhanced.env.scene.environment;scene.environmentIntensity=.24;
  }
  setLook(true);
  let elapsed=0;
- function tick(dt,x,z,camera){elapsed+=dt;waterClock.value=elapsed;if(newLook)enhanced.tick(dt,x,z,camera);flickers.forEach((f,i)=>{const a=elapsed*8+i*1.3;f.scale.set(1+.12*Math.sin(a),1+.22*Math.sin(a*1.71),1+.1*Math.cos(a));f.rotation.z=Math.sin(a)*.16})}
+ function tick(dt,x,z,camera){elapsed+=dt;waterClock.value=elapsed;enhanced.tick(dt,x,z,camera);flickers.forEach((f,i)=>{const a=elapsed*8+i*1.3;f.scale.set(1+.12*Math.sin(a),1+.22*Math.sin(a*1.71),1+.1*Math.cos(a));f.rotation.z=Math.sin(a)*.16})}
  function cameraHeight(x,z){
+  if(newLook)return enhanced.roofHeight(x,z);
   let y=-Infinity;
   for(const [name,a,b,w,h] of DATA.rects){
    const wall=name.startsWith('Muralla'),hall=name.startsWith('Casa de gobierno')||name.startsWith('Fachada'),house=name.startsWith('Edificio');

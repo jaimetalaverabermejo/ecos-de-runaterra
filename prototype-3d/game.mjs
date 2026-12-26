@@ -1427,7 +1427,13 @@ function renderExplore(dt){
   }
   cam.x*=cut;cam.z*=cut;cam.y=Math.min(zoom*1.2,required);
  }
- C.position.copy(focus).add(cam);C.lookAt(focus);
+ C.position.copy(focus).add(cam);
+ if(exploreKey==='basilich'&&basilFraming){
+  const [fx,fz,fyaw]=basilFraming;
+  if(hypot(p.x-fx,p.z-fz)>.85||Math.abs(yaw-fyaw)>.12)basilFraming=null;
+ }
+ if(exploreKey==='basilich'&&basilFraming)C.lookAt(focus.x,focus.y+6.6,focus.z-5.8);
+ else C.lookAt(focus);
  if(env.light){env.light.position.set(p.x-14,p.y+24,p.z+9);env.light.target.position.copy(p);}
  if(time>nextExploreMap){nextExploreMap=time+.12;drawExploreMini(env,x,z);if(env.hint)$('guide').textContent=env.hint(x,z);}
  if(env.tick)env.tick(dt,x,z,C);
@@ -1435,18 +1441,18 @@ function renderExplore(dt){
 }
 
 const basilPanel=document.createElement('div');basilPanel.id='basil-look';basilPanel.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:4px;padding:4px;background:#30262bea;border:1px solid #bca27b;border-radius:26px;pointer-events:auto;';
-basilPanel.innerHTML='<button data-blook="old">Original</button><button data-blook="new">Basilich · V1</button><select id="basil-visit" aria-label="Ir a zona"><option value="">Ir a…</option><option value="street">Barrio de viviendas</option><option value="market">Mercado central</option><option value="gov">Ciudad alta</option><option value="coast">Puerto</option><option value="shrine">Santuario</option><option value="wall">Murallas</option></select>';
+basilPanel.innerHTML='<button data-blook="old">V1</button><button data-blook="new">Basilich · V2</button><select id="basil-visit" aria-label="Ir a zona"><option value="">Ir a…</option><option value="street">Barrio de viviendas</option><option value="market">Mercado central</option><option value="gov">Palacio</option><option value="coast">Puerto</option><option value="shrine">Santuario</option><option value="wall">Murallas</option></select>';
 document.body.append(basilPanel);
-let basilNew=true;
+let basilNew=true,basilFraming=null;
 function refreshBasilPanel(){
  for(const b of basilPanel.querySelectorAll('button'))b.style.cssText='border:0;border-radius:22px;padding:8px 13px;font:600 12px system-ui;cursor:pointer;background:'+(b.dataset.blook===(basilNew?'new':'old')?'#e4c59b;color:#30262b':'transparent;color:#fff4d8');
  $('basil-visit').style.cssText='border:0;border-radius:22px;padding:7px 10px;background:#47363b;color:#fff4d8;font:600 12px system-ui;max-width:155px;cursor:pointer;';
 }
 function basilLook(f){basilNew=f;exploreEnv?.setLook?.(f);refreshBasilPanel();cv.focus({preventScroll:true})}
-const basilViews={street:[38,43,.60,.36,14.5],market:[46,50,.72,.44,16],gov:[46,37,0,.40,20],coast:[46,68,1.12,.42,18],shrine:[12.1,37,0,.48,15],wall:[46,59,-.60,.36,20]};
+const basilViews={street:[38,43,.60,.36,14.5],market:[46,50,.72,.44,16],gov:[46,43,0,.37,29],coast:[46,68,1.12,.42,18],shrine:[12.1,37,0,.48,15],wall:[46,65,0,.32,23]};
 function visitBasil(key){if(exploreKey!=='basilich'||gesture)return;const [x,z,y,pit,zm]=basilViews[key];let a=x,b=z;
  if(!exploreEnv.valid(a,b)){let best=Infinity;for(let dz=-2;dz<=2;dz+=.25)for(let dx=-2;dx<=2;dx+=.25)if(exploreEnv.valid(x+dx,z+dz)&&hypot(dx,dz)<best){best=hypot(dx,dz);a=x+dx;b=z+dz;}if(best===Infinity)return;}
- release();route=[];p.set(a*U,exploreEnv.top(a,b)+.103,b*U);yaw=y;pitch=pit;zoom=zm;nextExploreMap=0;cv.focus({preventScroll:true});}
+ release();route=[];p.set(a*U,exploreEnv.top(a,b)+.103,b*U);yaw=y;pitch=pit;zoom=zm;basilFraming=key==='gov'?[p.x,p.z,yaw]:null;nextExploreMap=0;cv.focus({preventScroll:true});}
 basilPanel.querySelector('[data-blook=old]').onclick=()=>basilLook(false);
 basilPanel.querySelector('[data-blook=new]').onclick=()=>basilLook(true);
 $('basil-visit').onchange=e=>{if(e.target.value)visitBasil(e.target.value);e.target.value='';};
@@ -1474,4 +1480,4 @@ let last=performance.now()
 function frame(now){basilPanel.style.display=exploreKey==='basilich'&&!exploreMenu.open?'flex':'none';panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;pilotPanel.style.display=riceActive||!!exploreKey||indoor||inspect||exploreMenu.open?"none":"flex";requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
 if(document.body.dataset.start==='rice'||location.hash==='#arrozales'){
  heroLoading.then(()=>{swapRice(true);p.set(14*U,riceTop(14,14.4)+.103,14.4*U);yaw=.28;pitch=.27;zoom=14.5;frame(performance.now())})
-}else{if(document.body.dataset.start==='basilich')heroLoading.then(()=>chooseExploreZone('basilich')).then(()=>visitBasil('street'));else if(document.body.dataset.start==='pilot')visitPilot();frame(last)};$('loader').textContent='Cargando personajes…'
+}else{if(document.body.dataset.start==='basilich')heroLoading.then(()=>chooseExploreZone('basilich')).then(()=>visitBasil('gov'));else if(document.body.dataset.start==='pilot')visitPilot();frame(last)};$('loader').textContent='Cargando personajes…'
