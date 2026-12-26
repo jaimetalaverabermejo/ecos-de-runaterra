@@ -1230,9 +1230,9 @@ function morning(env){
 
 let enhanced=true,applied=null,stamp=0,nFrames=0;
 const panel=document.createElement('div');panel.id='rice-look';panel.hidden=true;
-panel.innerHTML='<button>Fase 6.5</button><button>Fase 7</button><span>FPS</span>';document.body.append(panel);
+panel.innerHTML='<button>Original</button><button>Casa de Navori</button><span>FPS</span>';document.body.append(panel);
 function applyLook(f){
- enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(true);riceEnv.relief(true);riceEnv.foliage(true);riceEnv.floorLook(true);riceEnv.highCanopy(true);applied=f;
+ enhanced=f;riceEnv.look(true);riceEnv.season(true);dawn??=morning(riceEnv);dawn(true);riceEnv.relief(true);riceEnv.foliage(true);riceEnv.floorLook(true);riceEnv.highCanopy(true);riceEnv.houseStyle(f);applied=f;
  Array.from(panel.querySelectorAll('button')).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+f)));
  stamp=performance.now();nFrames=0}
 panel.children[0].onclick=()=>applyLook(false);panel.children[1].onclick=()=>applyLook(true);
@@ -1257,7 +1257,7 @@ function renderRice(dt){
   $('guide').textContent=hypot(a-riceWillow.x,b-riceWillow.z)<7?(riceEnv.viego?'Sauce rosa · Viego':'Sauce rosa'):b<9?'Paso norte · Placidium':hypot(a-14,b-15)<6?'Casa de los bancales':b>70?'Salida sur · el camino continúa fuera de esta demo':b>52?'Bancales bajos · acequias y compuertas':b>37?'Bancales del valle':'Terrazas altas · senderos y puentes';
  }
  dawn(true);riceEnv.reflect(R,C,a,b);{riceEnv.light.position.set(p.x-18,p.y+17,p.z+11);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08}
- ioniaPass??=makeIonia(T,riceEnv.scene,riceEnv.light,R,riceTop,U,riceMap);ioniaPass(C,enhanced,time);R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1;
+ ioniaPass??=makeIonia(T,riceEnv.scene,riceEnv.light,R,riceTop,U,riceMap);ioniaPass(C,true,time);R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1;
 }
 function renderPlacidiumLinked(dt){
  render(dt);
@@ -1396,5 +1396,5 @@ function renderExplore(dt){
 let last=performance.now()
 function frame(now){panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
 if(document.body.dataset.start==='rice'||location.hash==='#arrozales'){
- heroLoading.then(()=>{swapRice(true);p.set(36*U,riceTop(36,10.6)+.103,10.6*U);yaw=3.53;pitch=.43;zoom=13;frame(performance.now())})
+ heroLoading.then(()=>{swapRice(true);p.set(14*U,riceTop(14,14.4)+.103,14.4*U);yaw=.28;pitch=.27;zoom=14.5;frame(performance.now())})
 }else frame(last);$('loader').textContent='Cargando personajes…'
