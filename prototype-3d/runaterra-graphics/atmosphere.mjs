@@ -1,4 +1,4 @@
-export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,moteCount=11000,fogDensity=.016}={}){
+export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,moteCount=11000,fogDensity=.016,shaftStrength=1}={}){
  const mobile=matchMedia('(pointer:coarse)').matches;
  const size=new TH.Vector2(),target=new TH.WebGLRenderTarget(1,1,{
   type:renderer.extensions.has('EXT_color_buffer_float')?TH.HalfFloatType:TH.UnsignedByteType,
@@ -34,13 +34,13 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
  sparks.frustumCulled=false;sparks.renderOrder=10;scene.add(sparks);
  const pass=new TH.Scene(),ortho=new TH.OrthographicCamera(-1,1,1,-1,0,1);
  const uniforms={beauty:{value:target.texture},depthImage:{value:target.depthTexture},shadowDepth:{value:null},
-  inv:{value:new TH.Matrix4()},sunVP:{value:sun.shadow.matrix},eyePos:{value:new TH.Vector3()},size:{value:size},clock};
+  inv:{value:new TH.Matrix4()},sunVP:{value:sun.shadow.matrix},eyePos:{value:new TH.Vector3()},size:{value:size},clock,shaftStrength:{value:shaftStrength}};
  const quad=new TH.Mesh(new TH.PlaneGeometry(2,2),new TH.ShaderMaterial({
   uniforms,depthTest:false,depthWrite:false,
   vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader:`varying vec2 st;
    uniform sampler2D beauty,depthImage;uniform highp sampler2DShadow shadowDepth;
-   uniform vec2 size;uniform mat4 inv,sunVP;uniform vec3 eyePos;uniform float clock;
+   uniform vec2 size;uniform mat4 inv,sunVP;uniform vec3 eyePos;uniform float clock;uniform float shaftStrength;
    vec3 world(vec2 uv){vec4 p=inv*vec4(uv*2.-1.,texture2D(depthImage,uv).r*2.-1.,1.);return p.xyz/p.w;}
    float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005837))));}
    void main(){
@@ -74,7 +74,7 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
     float energy=illum*endD/float(steps)*(.008+.119*facing*facing);
     col*=vec3(.94,.987,1.04);
     col=mix(col,vec3(.115,.24,.31),min(.18,haze*endD*.008/float(steps)));
-    col+=vec3(1.,.69,.285)*energy*(1.-.42*smoothstep(28.,100.,dist));
+    col+=vec3(1.,.69,.285)*energy*shaftStrength*(1.-.42*smoothstep(28.,100.,dist));
     gl_FragColor=vec4(col,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

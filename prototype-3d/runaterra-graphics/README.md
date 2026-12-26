@@ -16,3 +16,12 @@ Run `node prototype-3d/runaterra-graphics/validate-map.mjs` from repository root
 `build-preview.py` can rebuild the specific existing self-contained `Navori_Casa.html` export by replacing the four extracted implementations in the bundled code. It intentionally rejects unexpected markers; for other versions use the current repository build process, not this patcher. It does not generate assets or change gameplay.
 
 JO05 comparison: half-tile samples of free/valid/top/placPass and the route graph matched the reference, with 1,821 walkable tiles, 6,076 links and 166 walls. Four fixed camera positions rendered in Chromium with the packed original models.
+
+## JO05 architecture and cliffs (v2)
+- `relief.mjs`: exact indexed sweep and stone profiles extracted from JO04; both JO04 and JO05 use the same shapes. JO04 map data, surface and navigation are unchanged; dense baseline validation passes.
+- `ionia-roof.mjs`: parameterized tiled curved roof, ridge, carved eaves and batched tile seams following the JO04 lodge technique. Fit dimensions from the existing hall/gate roof call.
+- `placidium-detail.mjs`: hall trim, lattices, stone plinths and cliff strata in world-space chunks; the original footprint and elevation mask are authoritative. Cliff rock faces avoid shadow acne by not receiving cascaded shadow-map samples on the steep vertical faces.
+- `build-placidium-preview.py`: canonical JO05 source + the approved standalone Navori module bundle. The game adapter is isolated in a function, not a sloppy-mode block: otherwise its free/top/valid function declarations overwrite the JO04 collision helpers and block all movement. If JO04 scenery changes beyond the identical extraction, rebuild the input template first.
+- `validate-preview.cjs`: browser regression smoke test of the actual standalone HTML: switch to JO04, hold W+Shift, verify the minimap marker moves, check jump input and page errors. Requires Playwright/Chromium.
+
+JO05 fixed-viewport comparison: free/valid/top/placPass hash unchanged (-141521117), 1821 walkable tiles, 6076 links, 166 walls. JO04 free/valid/top/jumpSurface and map are identical to the preceding source.
