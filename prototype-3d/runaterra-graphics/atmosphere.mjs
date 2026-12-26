@@ -1,4 +1,4 @@
-export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,moteCount=11000}={}){
+export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,moteCount=11000,fogDensity=.016}={}){
  const mobile=matchMedia('(pointer:coarse)').matches;
  const size=new TH.Vector2(),target=new TH.WebGLRenderTarget(1,1,{
   type:renderer.extensions.has('EXT_color_buffer_float')?TH.HalfFloatType:TH.UnsignedByteType,
@@ -86,7 +86,7 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
   sparks.visible=active;clock.value=seconds;
   if(!active){renderer.render(scene,cam);return}
   sun.color.set(0xffdfac);sun.intensity=4.04;hemi.color.set(0xa6cffa);hemi.intensity=.94;
-  scene.fog.color.set(0xc0d9d4);scene.fog.density=.016;
+  scene.fog.color.set(0xc0d9d4);scene.fog.density=fogDensity;
   renderer.getDrawingBufferSize(size);target.setSize(size.x,size.y);
   try{renderer.setRenderTarget(target);renderer.render(scene,cam)}finally{renderer.setRenderTarget(null)}
   uniforms.inv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);

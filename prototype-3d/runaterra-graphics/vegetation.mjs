@@ -1,5 +1,5 @@
 export function createHighCanopy(TH,unit,branchGeo,{pointTree,willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan}){
-  const trees=[...pointTree,[willow.x,willow.z,1.58,true]].map(([x,z,s,pink],i)=>{
+  const trees=[...pointTree,...(willow?[[willow.x,willow.z,1.58,true]]:[])].map(([x,z,s,pink],i)=>{
    const big=i===pointTree.length;
    return {x:x*unit,z:z*unit,y:top(x,z),s,pink,big,
     width:big?1.18:1.24+.07*HSH(x,z),height:big?1.17:1.21+.08*HSH(z,x)};

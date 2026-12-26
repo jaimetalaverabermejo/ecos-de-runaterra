@@ -1,3 +1,4 @@
+import {createPlacidiumLook} from "./runaterra-graphics/placidium-look.mjs";
 import {IONIA_PRESET} from "./runaterra-graphics/ionia-preset.mjs";
 import {makeIonia} from "./runaterra-graphics/atmosphere.mjs";
 import {jumpSurface as riceSurface,m as riceMap,inside as riceInside,top as riceTop,valid as riceValid,canopy as riceCanopy,willow as riceWillow,buildRice as buildDetailedRice} from "./rice-detail.mjs";
@@ -12,13 +13,22 @@ const land=group(S),cube=new T.BoxGeometry(),stone=new T.DodecahedronGeometry(1)
 function mesh(p,geo,c,x,y,z,w=1,h=1,d=1){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.88}));let o=new T.Mesh(geo,mats.get(c));o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);o.castShadow=o.receiveShadow=true;return o}
 const box=(p,...a)=>mesh(p,cube,...a),orb=(p,...a)=>mesh(p,ball,...a),rock=(p,...a)=>mesh(p,stone,...a),beam=(p,c,a,b,w,geo=twig)=>{a=new V(...a);b=new V(...b);let v=b.clone().sub(a),o=mesh(p,geo,c,...a.lerp(b,.5).toArray(),w,v.length(),w);o.quaternion.setFromUnitVectors(new V(0,1,0),v.normalize());return o}
 const gold=0xe6ae59,red=0xab4135,ink=0x203147,wood=0x643a36,cream=0xffefcb,jade=0x2ba199,glow=0xffdb72,colors=a=>a[Math.floor(r(0,a.length))],blocks=[],trees=[]
-function merge(g){g.updateWorldMatrix(true,true);let inv=g.matrixWorld.clone().invert(),bucket=new Map;g.traverse(o=>{if(!o.isMesh)return;let k=o.geometry;if(!bucket.has(k))bucket.set(k,[]);bucket.get(k).push(o)});g.clear();for(let [geo,arr] of bucket){let inst=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.91,map:geo===soil?grass:geo==cube?planks:geo==stone||geo==flat||geo==lawn?slate:null}),arr.length);arr.forEach((o,i)=>{inst.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));inst.setColorAt(i,o.material.color)});inst.castShadow=inst.receiveShadow=true;g.add(inst)}}
+function merge(g){
+ g.updateWorldMatrix(true,true);const inv=g.matrixWorld.clone().invert(),bucket=new Map;
+ g.traverse(o=>{if(!o.isMesh)return;let geo=o.geometry,c=o.material.color,hex=c.getHex();
+ let type=!placBuilding?'legacy':geo===soil?(c.g>c.r*1.12&&c.g>c.b*1.1?'grass':'rock'):geo===flat||geo===stone||geo===lawn?'rock':geo===twig||geo===cube&&c.r>c.g*1.14&&c.g>c.b*1.12?'timber':'plain';
+ const key=geo.id+':'+type;if(!bucket.has(key))bucket.set(key,{geo,type,arr:[]});bucket.get(key).arr.push(o)});
+ g.clear();for(const {geo,type,arr} of bucket.values()){
+ const mat=type==='legacy'?new T.MeshStandardMaterial({roughness:.91,map:geo===soil?grass:geo==cube?planks:geo==stone||geo==flat||geo==lawn?slate:null}):placStyle.material(type);
+ const inst=new T.InstancedMesh(geo,mat,arr.length);arr.forEach((o,i)=>{inst.setMatrixAt(i,new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));inst.setColorAt(i,o.material.color)});inst.castShadow=inst.receiveShadow=true;g.add(inst)}
+}
 function terrainTexture(name){
  const tex=new T.TextureLoader().load('./assets/'+name+'.png');
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;return tex
 }
 seed=2054187241;
 const slate=terrainTexture('slate'),grass=terrainTexture('grass'),planks=terrainTexture('planks');grass.repeat.set(.78,.78);
+const placStyle=createPlacidiumLook(T,{grass,slate,planks});let placBuilding=true,placPassFx=null;
 function disk(x,z,size,color,opacity=.56){let canvas=document.createElement('canvas');canvas.width=canvas.height=96;let c=canvas.getContext('2d'),d=c.createRadialGradient(48,48,1,48,48,48);d.addColorStop(0,'white');d.addColorStop(1,'#ffffff00');c.fillStyle=d;c.fillRect(0,0,96,96);let o=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,color,opacity,depthWrite:false}));o.rotation.x=-pi/2;o.position.set(x,height(x,z)+.122,z);S.add(o);return o}
 const flat=new T.CylinderGeometry(.95,1,1,8),lawn=new T.CylinderGeometry(1,1,1,56)
 function aura(hex,size){
@@ -29,7 +39,7 @@ function tree(x,z,s,pink){let y=height(x,z),g=group(S,x,y,z);trees.push(g);g.sca
 beam(g,trunk,[0,-.3,0],[.38,2.4,0],.48);for(let i=0;i<6;i++){let a=i*2.4,X=cos(a)*1.6,Z=sin(a)*1.6,Y=r(3.1,4.55);beam(g,trunk,[.25,1.64,0],[X,Y,Z],.245);beam(g,trunk,[0,.36,0],[X*.74,0,Z*.74],.21)
 for(let j=0;j<5;j++){let dx=X+r(-1,1),dz=Z+r(-1,1),dy=Y+r(-.55,.65),c=pink?[0xc3557e,0xe57693,0xffabb2,0xffc7ba]:[0x155051,0x216558,0x40846b,0x83a85b];rock(g,c[dy>4.4?3:dy>3.9?2:dy>3.43?1:0],dx,dy,dz,r(.75,1.45),r(.45,.95),1.2).rotation.y=a
 for(let k=0;k<4;k++)mesh(g,leaf,colors(c),dx+r(-1,1),dy+r(-.7,.7),dz+r(-1,1),.185,.067,.244).rotation.set(r(-1,1),a,r(-1,1))}}
-merge(g);blocks.push([x,z,.68*s])}
+merge(g);for(const o of g.children)if(o.geometry===stone||o.geometry===leaf)o.visible=false;placStyle.canopy(g,pink,x,z);blocks.push([x,z,.68*s])}
 const ruby=0xb01131,rouge=0xe03037,navy=0x201c45,purple=0x58317d,brass=0xffbf39,ochre=0xa4491b,fur=0x873211,hide=0x513039,white=0xfff6de
 function sweep(p,c,pts,widths,n=9,flat=1){
  let curve=new T.CatmullRomCurve3(pts.map(q=>new V(...q))),frames=curve.computeFrenetFrames(n,false),v=[],idx=[],uv=[]
@@ -183,6 +193,14 @@ function roof(g,w,d,y,H,c=marine){
  beam(g,j<11?c:gold,[0,h,z],[0,k,b],.31,cube).scale.x=2*size
  for(let s of [-1,1])beam(g,gold,[s*size,h+.18,z],[s*e*(.62+.38*t2),k+.18,b],.17)
  }
+ if(d>2){
+  const count=Math.ceil(2*e/.40);
+  for(let j=0;j<12;j++)for(let i=0;i<=count;i++){
+   let u=i/count*2-1,t=j/12,t2=(j+1)/12;
+   let a=[u*e*(.62+.38*t),y+H*(1-t)**2+.17,side*f*t],b=[u*e*(.62+.38*t2),y+H*(1-t2)**2+.17,side*f*t2];
+   beam(g,i%4===0?0x477f80:0x32676f,a,b,.042);
+  }
+ }
  for(let s of [-1,1]){let tip=s*(e+.66);beam(g,c,[s*(e-.84),y,side*f],[tip,y+.98,side*f],.36,cube);beam(g,gold,[s*(e-.84),y+.21,side*f],[tip,y+1.15,side*f],.1);box(g,red,s*(e-.23),y-.46,side*f,.22,.62,.22);orb(g,glow,s*(e-.23),y-.84,side*f,.23,.33,.23)}
  box(g,bronze,0,y-.14,side*f,2*e,.14,.21)}
  box(g,c,0,y+H+.15,0,e*1.4,.4,.46)
@@ -321,6 +339,7 @@ for(let [x,z] of [[13,61],[13,58],[38,81],[38,85],[16,42],[23,29],[59,26],[48,26
 for(let g of chunks.values()){merge(g);for(let o of g.children)if(o.geometry===leaf)o.castShadow=false}
 for(let j=0;j<130;j++){let a=j*.48,x=40+cos(a)*r(61,79),z=45+sin(a)*r(66,78);rock(land,0x537387,x*U,-4,z*U,r(7,23),r(14,48),r(7,23))}
 merge(land)
+placBuilding=false;
 const player=buildActor(0),hero=player.g,p=hero.position,shade=disk(0,0,1.88,0x15182c,.85),keys={},stick=[0,0],chart=$('chart'),mini=$('mini'),source=$('source')
 // Pivots preserve the original bind pose in local space.
 function pivot(parent,y,parts){
@@ -384,6 +403,7 @@ function place(x,z){p.set(x*U,top(x,z)+.105,z*U);hero.rotation.y=pi;route=[]}
 function center(){yaw=0;pitch=.54;zoom=14;manual=time+3}
 place(...D.Spawns[0])
 indexWalls()
+placStyle.ground(S,{W,H,U,kind,top,free,paths:D.Paths,tall:D.TallGrass});
 const can=new Uint8Array(N),links=Array.from({length:N},()=>[])
 for(let i=0;i<N;i++)can[i]=+valid(i%W+.5,(i/W|0)+.5)
 for(let i=0;i<N;i++)if(can[i])for(let [u,v] of dirs){
@@ -1019,7 +1039,11 @@ function render(dt){
  $('guide').textContent=route.length?'En camino   ·   Muévete para cancelar':visited.size+' de '+spots.length+' lugares descubiertos'
  if(time>notice)$('toast').style.opacity=0
  drawMap()}
- R.render(S,C)
+ placStyle.tick(time);
+ sun.position.copy(p).add(new V(-18,17,11));
+ placPassFx??=makeIonia(T,S,sun,R,top,U,{w:W,h:H,Agua:D.Agua},{landmark:{x:65,z:20},moteCount:3500,fogDensity:.0085});
+ R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
+ try{placPassFx(C,true,time)}finally{R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1}
 }
 let riceActive=false,riceEnv=null,riceLock=0,riceMapTimer=0;
 const riceZoneId=[...document.querySelectorAll('b')].find(e=>e.textContent.includes('JO05'));
