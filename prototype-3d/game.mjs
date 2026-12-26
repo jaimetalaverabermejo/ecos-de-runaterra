@@ -1316,7 +1316,7 @@ document.body.append(explorePortal);
 let exploreKey=null,exploreEnv=null,exploreFrom=null,nextExploreMap=0,openingZone=false;
 const exploreCache={};
 const maps3d={
- basilich:()=>import('./basilich.mjs').then(m=>m.buildBasilich(T,U)),
+ basilich:()=>import('./basilich.mjs').then(m=>m.buildBasilich(T,U,{grass,planks,slate})),
  bandle:()=>import('./bandle.mjs').then(m=>m.buildBandle(T,U,{grass,planks,slate}))
 };
 const demoStatus=$('demo-status');
@@ -1371,7 +1371,7 @@ async function chooseExploreZone(key){
   if(riceZoneId)riceZoneId.textContent=key==='basilich'?'NOXUS　 /　 NO03':'BANDLE　 /　 CLARO';
   $('zone').textContent=zoneOptions.find(o=>o[0]===key)[1];
   $('guide').textContent=env.guide||(key==='basilich'?'Recorre la ciudad y baja al puerto':'Busca el arco de piedra al oeste');
-  refreshRegionChrome();exploreMenu.close();demoStatus.hidden=true;
+  refreshRegionChrome();exploreMenu.close();demoStatus.hidden=true;cv.tabIndex=0;cv.focus({preventScroll:true});
  }catch(e){console.error(e);demoStatus.textContent='No se ha podido abrir esta zona. Puedes volver a intentarlo.';}
  finally{openingZone=false;controls.forEach(b=>b.disabled=false);}
 }
@@ -1413,13 +1413,45 @@ function renderExplore(dt){
  shade.position.copy(p);shade.position.y+=.045;focus.copy(p);focus.y+=1.13;
  cam.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(zoom);
  for(let t=.2;t<1;t+=.1){let a=(p.x+cam.x*t)/U,b=(p.z+cam.z*t)/U;if(env.inside(a,b))cam.y=max(cam.y,min(zoom*(env.canopy?1.13:1.1),(env.top(a,b)-focus.y+(env.canopy?.(a,b)?4.5:.85))/t));}
+ // Only NO03 supplies roof heights. Keep the camera ray outside solid
+ // masonry and roofs without changing walking or jump collision.
+ if(env.cameraHeight){
+  let required=cam.y,cut=1;
+  for(let t=.12;t<=1.001;t+=.045){
+   const a=(p.x+cam.x*t)/U,b=(p.z+cam.z*t)/U,roof=env.cameraHeight(a,b);
+   if(Number.isFinite(roof)){
+    const lift=(roof+.35-focus.y)/t;
+    if(lift>zoom*1.20){cut=Math.min(cut,Math.max(.18,t-.085));break;}
+    required=Math.max(required,lift);
+   }
+  }
+  cam.x*=cut;cam.z*=cut;cam.y=Math.min(zoom*1.2,required);
+ }
  C.position.copy(focus).add(cam);C.lookAt(focus);
  if(env.light){env.light.position.set(p.x-14,p.y+24,p.z+9);env.light.target.position.copy(p);}
  if(time>nextExploreMap){nextExploreMap=time+.12;drawExploreMini(env,x,z);if(env.hint)$('guide').textContent=env.hint(x,z);}
- if(env.tick)env.tick(dt,x,z);
+ if(env.tick)env.tick(dt,x,z,C);
  R.render(env.scene,C);
 }
 
+const basilPanel=document.createElement('div');basilPanel.id='basil-look';basilPanel.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:none;gap:4px;padding:4px;background:#30262bea;border:1px solid #bca27b;border-radius:26px;pointer-events:auto;';
+basilPanel.innerHTML='<button data-blook="old">Original</button><button data-blook="new">Basilich · V1</button><select id="basil-visit" aria-label="Ir a zona"><option value="">Ir a…</option><option value="street">Barrio de viviendas</option><option value="market">Mercado central</option><option value="gov">Ciudad alta</option><option value="coast">Puerto</option><option value="shrine">Santuario</option><option value="wall">Murallas</option></select>';
+document.body.append(basilPanel);
+let basilNew=true;
+function refreshBasilPanel(){
+ for(const b of basilPanel.querySelectorAll('button'))b.style.cssText='border:0;border-radius:22px;padding:8px 13px;font:600 12px system-ui;cursor:pointer;background:'+(b.dataset.blook===(basilNew?'new':'old')?'#e4c59b;color:#30262b':'transparent;color:#fff4d8');
+ $('basil-visit').style.cssText='border:0;border-radius:22px;padding:7px 10px;background:#47363b;color:#fff4d8;font:600 12px system-ui;max-width:155px;cursor:pointer;';
+}
+function basilLook(f){basilNew=f;exploreEnv?.setLook?.(f);refreshBasilPanel();cv.focus({preventScroll:true})}
+const basilViews={street:[38,43,.60,.36,14.5],market:[46,50,.72,.44,16],gov:[46,37,0,.40,20],coast:[46,68,1.12,.42,18],shrine:[12.1,37,0,.48,15],wall:[46,59,-.60,.36,20]};
+function visitBasil(key){if(exploreKey!=='basilich'||gesture)return;const [x,z,y,pit,zm]=basilViews[key];let a=x,b=z;
+ if(!exploreEnv.valid(a,b)){let best=Infinity;for(let dz=-2;dz<=2;dz+=.25)for(let dx=-2;dx<=2;dx+=.25)if(exploreEnv.valid(x+dx,z+dz)&&hypot(dx,dz)<best){best=hypot(dx,dz);a=x+dx;b=z+dz;}if(best===Infinity)return;}
+ release();route=[];p.set(a*U,exploreEnv.top(a,b)+.103,b*U);yaw=y;pitch=pit;zoom=zm;nextExploreMap=0;cv.focus({preventScroll:true});}
+basilPanel.querySelector('[data-blook=old]').onclick=()=>basilLook(false);
+basilPanel.querySelector('[data-blook=new]').onclick=()=>basilLook(true);
+$('basil-visit').onchange=e=>{if(e.target.value)visitBasil(e.target.value);e.target.value='';};
+addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&exploreKey==='basilich'&&!exploreMenu.open)basilLook(!basilNew)});
+refreshBasilPanel();
 const pilotPanel=document.createElement('div');pilotPanel.id='pilot-look';pilotPanel.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;background:#162d38ed;border:1px solid #dcb875;border-radius:26px;pointer-events:auto;';
 pilotPanel.innerHTML='<button data-look="old">V2</button><button data-look="v4">V4</button><button data-look="new">V5 · Monumentos</button><select id="landmark-visit" aria-label="Ir a monumento"><option value="">Ir a…</option><option value="plaza">Plaza del Placidium</option><option value="memorial">Memorial</option><option value="soraka">Santuario de Soraka</option><option value="casa">Casa de Navori</option></select>';
 document.body.append(pilotPanel);
@@ -1439,7 +1471,7 @@ $('landmark-visit').onchange=e=>{if(e.target.value)visitLandmark(e.target.value)
 addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&!riceActive&&!exploreKey&&!indoor&&!inspect)toggleLandmark(!landmarkEnabled);});
 refreshPilotPanel();
 let last=performance.now()
-function frame(now){panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;pilotPanel.style.display=riceActive||!!exploreKey||indoor||inspect||exploreMenu.open?"none":"flex";requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
+function frame(now){basilPanel.style.display=exploreKey==='basilich'&&!exploreMenu.open?'flex':'none';panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;pilotPanel.style.display=riceActive||!!exploreKey||indoor||inspect||exploreMenu.open?"none":"flex";requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
 if(document.body.dataset.start==='rice'||location.hash==='#arrozales'){
  heroLoading.then(()=>{swapRice(true);p.set(14*U,riceTop(14,14.4)+.103,14.4*U);yaw=.28;pitch=.27;zoom=14.5;frame(performance.now())})
-}else{if(document.body.dataset.start==='pilot')visitPilot();frame(last)};$('loader').textContent='Cargando personajes…'
+}else{if(document.body.dataset.start==='basilich')heroLoading.then(()=>chooseExploreZone('basilich')).then(()=>visitBasil('street'));else if(document.body.dataset.start==='pilot')visitPilot();frame(last)};$('loader').textContent='Cargando personajes…'

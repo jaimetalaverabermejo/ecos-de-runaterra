@@ -1,4 +1,4 @@
-export function createHighCanopy(TH,unit,branchGeo,{pointTree,willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan}){
+export function createHighCanopy(TH,unit,branchGeo,{pointTree,willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan,treeColors}){
   const trees=[...pointTree,...(willow?[[willow.x,willow.z,1.58,true]]:[])].map(([x,z,s,pink],i)=>{
    const big=i===pointTree.length;
    return {x:x*unit,z:z*unit,y:top(x,z),s,pink,big,
@@ -33,7 +33,7 @@ export function createHighCanopy(TH,unit,branchGeo,{pointTree,willow,top,HSH,for
   forestBins.clear();
   for(const t of trees){
    const {x,y,z,s,big,pink}=t,turn=HSH(x,z)*6.283;
-   const palette=pink?[0xc45780,0xe5799a,0xf898b0,0xffbdc4,0xffcfc5]:[0x428052,0x56984c,0x7ab549,0x9aca61,0xb6d977];
+   const palette=treeColors?.(x/unit,z/unit)??(pink?[0xc45780,0xe5799a,0xf898b0,0xffbdc4,0xffcfc5]:[0x428052,0x56984c,0x7ab549,0x9aca61,0xb6d977]);
    const start=new TH.Vector3(x+(big?.46:0),y+s*3.23,z);
    const tip=new TH.Vector3(x+.38*s*Math.sin(turn),y+s*(big?5.19:5.63),z+.34*s*Math.cos(turn));
    fork(start,tip,.174*s);

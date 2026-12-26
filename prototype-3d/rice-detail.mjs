@@ -84,6 +84,7 @@ export function valid(x,z,prev=top(x,z)){
 const approvedRiceContext={m,W,H,ix,inside,has,road,wheat,wet,base,top,pointTree,stairRuns,willow,include:()=>true};
 export function buildRice(T,U,art,pilot=null){
  const {m,W,H,ix,inside,has,road,wheat,wet,base,top,pointTree,stairRuns,willow,include}=pilot??approvedRiceContext;
+ const region=pilot?.region;
  const {grass,planks,slate}=art,scene=new T.Scene(),sky=0xa7cddd;
  scene.background=new T.Color(sky);scene.fog=new T.FogExp2(0x97bccc,.013);
  scene.add(new T.HemisphereLight(0xfffaff,0x828c83,1.66));
@@ -93,8 +94,8 @@ export function buildRice(T,U,art,pilot=null){
  Object.assign(light.shadow.camera,{left:-24,right:24,top:25,bottom:-25,far:69});
  light.shadow.normalBias=.027;light.shadow.bias=-.00022;scene.add(light,light.target);
  const dirt=['#a88962','#ab8c68','#b99b71','#a48962'];
- const grasses=['#5f874b','#668d51','#789354','#567c46','#63874c'];
- const edges=['#777c70','#8f9886','#a5ab93','#728479'];
+ const grasses=region?.grasses??['#5f874b','#668d51','#789354','#567c46','#63874c'];
+ const edges=region?.edges??['#777c70','#8f9886','#a5ab93','#728479'];
  const wood=['#926344','#ab7650','#81533d','#9d6a48'];
  const rice=['#709e45','#91b557','#9abf5c','#638b40','#a4be55'];
  const teal=0x244d56, bronze=0xd6a256, ink=0x263646, red=0x994e42;
@@ -168,6 +169,7 @@ export function buildRice(T,U,art,pilot=null){
  };
  const underGrowthMix={value:0};
  function patina(mat){
+  if(region)mat.customProgramCacheKey=()=>'regional-patina:'+region.mossStrength;
   mat.onBeforeCompile=s=>{
    s.uniforms.growth=underGrowthMix;
    s.vertexShader='varying vec3 mPos;varying float mHeight;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -180,7 +182,7 @@ export function buildRice(T,U,art,pilot=null){
    float h6=mHeight+.105*n1+.072*n2;
    float coverage=diffuseColor.r>diffuseColor.g*1.12?1.-smoothstep(-.34,-.13,h6):smoothstep(.26,.65,h6-1.8*step(1.2,mHeight));
    vec3 mossTone=mix(vec3(.052,.109,.032),vec3(.236,.326,.065),clamp(.45+.21*n1+.21*n2,0.,1.));
-   diffuseColor.rgb=mix(diffuseColor.rgb,mossTone,growth*coverage*.82);`)
+   diffuseColor.rgb=mix(diffuseColor.rgb,mossTone,growth*coverage*${region?.mossStrength??.82});`)
   }
  }
  function relief(active){
@@ -224,6 +226,7 @@ export function buildRice(T,U,art,pilot=null){
  const col=new T.Color(),warm=new T.Color('#aa8c65'),dryA=new T.Color('#63864a'),dryB=new T.Color('#81965a'),stoned=new T.Color('#838d7c');
  function terrainColor(xx,zz,k){
   const n=.5+.24*Math.sin(xx*.66+zz*.32)+.16*Math.sin(zz*.76-xx*.42)+.085*Math.sin(xx*2.7+zz*1.7);
+  if(region)return new T.Color(region.groundColor(xx,zz)).multiplyScalar(.91+.12*n+.034*HSH(xx,zz));
   const c=col.copy(dryA).lerp(dryB,sat(n,0,1));
   if(k===1){
    const coverage=[[-.026,-.026],[-.026,.026],[.026,-.026],[.026,.026]].filter(([a,b])=>road(xx+a,zz+b)).length/4;
@@ -275,7 +278,7 @@ export function buildRice(T,U,art,pilot=null){
  const joints=[],clusters=[];geo.dryBud=geo.leaf;geo.oldDiamond=geo.leaf;geo.oldCrown=geo.stone;geo.oldThread=geo.wood;
  function tree(x,z,size,pink){
   const px=x*U,pz=z*U,y=top(x,z),bark=0x503b38;
-  const palette=pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469];
+  const palette=region?.treeColors?.(x,z)??(pink?[0xaa5073,0xc16487,0xe4859c,0xf5a9ae,0xffc7ba]:[0x315e4c,0x3f785b,0x588851,0x77a25c,0x99b469]);
   const lean=(HSH(x,z)-.35)*.66;
   const at=(xx,yy,zz)=>[px+xx*size,y+yy*size,pz+zz*size];
   beam('bole',matte,bark,at(0,-.2,0),at(lean,3.04,0),.48*size);
@@ -305,7 +308,7 @@ export function buildRice(T,U,art,pilot=null){
   }
   let y=top(x+.5,z+.5),[X,Z]=loc(x+.5,z+.5);
   const jp=HSH(x,z);
-  if(kind===1){
+  if(kind===1&&!region?.noRoadStones){
    const stair=p>=2369&&p<=2374;
    if(stair){
     // The full flight is built below, using the same profile as movement.
@@ -662,6 +665,7 @@ function createLook(){
  field[t]=min(255,k*lerp(64+patch*62,174+27*patch,track));
  field[t+1]=min(255,k*lerp(103+patch*49,128+41*patch,track));
  field[t+2]=min(255,k*lerp(54+patch*12,78+37*patch,track));
+ if(region){const c=region.groundColor(x,z);field[t]=min(255,k*((c>>16)&255));field[t+1]=min(255,k*((c>>8)&255));field[t+2]=min(255,k*(c&255));}
  field[t+3]=255*(1-humidity*.65);
  }
  function contact(x,z,r,strength){
@@ -678,6 +682,7 @@ function createLook(){
  const atlas=new T.DataTexture(field,w,h);atlas.magFilter=T.LinearFilter;atlas.minFilter=T.LinearMipmapLinearFilter;atlas.generateMipmaps=true;atlas.needsUpdate=true;
  const ground=new T.MeshStandardMaterial({...soil,roughness:1});ground.normalScale.setScalar(.52);
  for(const t of Object.values(soil))t.repeat.set(2,2);
+ if(region)ground.customProgramCacheKey=()=>'regional-terrain:'+W+':'+H;
  ground.onBeforeCompile=s=>{
  s.uniforms.biome={value:atlas};s.uniforms.edgeBlend=underGrowthMix;
  s.vertexShader='varying vec2 worldField;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldField=position.xz/vec2('+W*U+','+H*U+');');
@@ -741,7 +746,7 @@ function createLook(){
  for(let j=0;j<(edge?20:path?12:7);j++){
  let u=x+HSH(x+j,z+.22),v=z+HSH(x+.13,z+j),y=top(u,v)-.045,g=HSH(u,v),h=(.14+.26*g)*(edge?1.8:1);
  for(let k=0;k<5;k++)scatter(stems,u*U+.087*Math.sin(k*2),y,v*U+.095*Math.cos(k),.075+.05*g,h*(.65+.35*HSH(j,k)),.18,g*6+k*2.4,.15+k*.12,[0x548438,0x809b40,0xb6c85b,0x73a744,0x659435][k]);
- if(g>.78&&!edge)for(let k=0;k<3;k++)scatter(blooms,u*U+.086*Math.sin(k*2),y+h*.78,v*U+.086*Math.cos(k*2),.062,.044,.058,g*6,k,g>.91?0xffabac:0xffe6a3);
+ if(!region?.noFlowers&&g>.78&&!edge)for(let k=0;k<3;k++)scatter(blooms,u*U+.086*Math.sin(k*2),y+h*.78,v*U+.086*Math.cos(k*2),.062,.044,.058,g*6,k,g>.91?0xffabac:0xffe6a3);
  }}
  for(const [x,z,size,pink] of pointTree)for(let j=0;j<68;j++){
  let a=j*2.4,r=Math.sqrt(HSH(x+j,z))*2.28,y=top(x,z)+size*(4.83-.31*r*r+HSH(z,j)*.62);
@@ -933,7 +938,7 @@ function createLook(){
  }
  for(const [x,z,size] of [...pointTree,...(pilot?[]:[[57,58,1.55]])])for(let i=0;i<12;i++){
   const a=i*2.4+x,r=(.53+HSH(i,z)*1.12)*size,u=x+r*Math.sin(a)/U,v=z+r*Math.cos(a)/U;
-  if(!include(u,v)||!inside(u,v)||wet(u,v)||road(u,v)||Math.abs(top(u,v)-top(x,z))>.3)continue;
+  if(!include(u,v)||!inside(u,v)||wet(u,v)||road(u,v)||region?.noCover?.(u,v)||Math.abs(top(u,v)-top(x,z))>.3)continue;
   const h=(.38+.53*HSH(x,i+.12))*size;
   for(let j=0;j<8;j++)sprig(frond,fern,u*U,top(u,v)-.04,v*U,h*.58,h*(.63+.42*HSH(j,z)),h,a+j*2.4,.09+j*.142,.13*Math.sin(j),[0x90ba49,0x457a42,0x639e4b,0xb4cd55][j%4]);
   if(i%3===0)for(let j=0;j<5;j++)sprig(spray,fan,u*U+.25*Math.sin(j*2),top(u,v)+h*.4,v*U+.23*Math.cos(j*2),h*.87,h*.86,h,j*2,-.68,0,0x588543)
@@ -945,7 +950,7 @@ function createLook(){
  }
  // Ground cover follows the JO04 masks; small details are batched by terrain cell.
  // Keep the original matrices for an exact, reversible comparison.
- const highCanopy=createHighCanopy(T,U,twig,{pointTree,willow:pilot?null:willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan});
+ const highCanopy=createHighCanopy(T,U,twig,{pointTree,willow:pilot?null:willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan,treeColors:region?.treeColors});
  const undergrowth=new T.Group();additions.add(undergrowth);
  const dryBuds=scene.children.filter(o=>o.userData.dryBud);function floorLook(f){for(const [mesh,newPass] of dryMeshes)mesh.visible=f===newPass;oldBloom.visible=!f;for(const o of dryBuds)o.visible=!f;underGrowthMix.value=Number(f);undergrowth.visible=f}
  function meadowTexture(kind){
@@ -1001,7 +1006,7 @@ function createLook(){
  const meadow=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);
  forestBins.clear();
  function clearSoil(x,z){
-  if(!include(x,z)||!inside(x,z)||wet(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))return false;
+  if(!include(x,z)||!inside(x,z)||wet(x,z)||region?.noCover?.(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))return false;
   const t=m.Paths[ix(x,z)];
   return !(t>=2369&&t<=2374)&&!m.bridges.some(([a,b,w,h])=>x>a-.12&&x<a+w+.12&&z>b-.12&&z<b+h+.12)
  }
@@ -1025,10 +1030,10 @@ function createLook(){
     sprig(petal,debris,X,y+.009,Z,r,.012+r*.17,r*.67,a,0,0,[0xa89670,0x806344,0xb5a98b,0x725742][k%4]);continue
    }
    if(!border&&HSH(x+1,z)>.29+patch*.82)continue;
-   const flower=!path&&patch>.55&&HSH(x,z+3)>.76;
+   const flower=!region?.noFlowers&&!path&&patch>.55&&HSH(x,z+3)>.76;
    const kind=flower?(Math.sin(x*2+z)>0?1:2):0;
    const h=(.13+.34*patch+.15*HSH(x+5,z))*(path?.48:flower?1.31:1);
-   const tint=[0x9abb50,0x71ac57,0xa9bf58,0xb6ca63][k%4];
+   const tint=(region?.herbs??[0x9abb50,0x71ac57,0xa9bf58,0xb6ca63])[k%4];
    const width=.44+.39*patch;
    sprig(stalks,herb,X,y-.005,Z,width,h*1.1,width,a,0,0,tint);
    if(!flower)continue;
