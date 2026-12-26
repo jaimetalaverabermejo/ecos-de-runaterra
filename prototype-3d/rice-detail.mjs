@@ -232,7 +232,7 @@ export function buildRice(T,U,art,pilot=null){
   return c.clone().multiplyScalar(.95+.088*n+.026*HSH(xx,zz));
  }
  function fieldVert(x,z,tileX,tileZ,water,crop){
-  const y=top(x,z);
+  const y=pilot?.urban?top(Math.min(tileX+.99999,Math.max(tileX+.00001,x)),Math.min(tileZ+.99999,Math.max(tileZ+.00001,z))):top(x,z);
   if(!water&&road(tileX+.5,tileZ+.5)&&!wet(tileX+.5,tileZ+.5)){
    const id=m.Paths[ix(tileX+.5,tileZ+.5)];return y-(id>=2369&&id<=2374?.30:0);
   }
@@ -355,6 +355,37 @@ export function buildRice(T,U,art,pilot=null){
   if(!water&&!p&&!cliff(o)&&(m.GroundDetails[i]>=2320||m.Ledges_down[i])){
    let a=x+.52,b=z+.64;
    add('stone',rockMat,color(edges,x,z),a*U,top(a,b)-.015,b*U,.35+jp*.39,.26+jp*.14,.38,jp*Math.PI);
+  }
+ }
+ // City relief: exact JO04 rock profiles, colours and material pipeline.
+ // Each pre-existing JO05 face provides the real top and bottom; divide tall
+ // faces into interlocking courses so the original sculpted profile is not stretched.
+ if(pilot?.urban){
+  // The old supports were rectangular columns. Replace their entire volume
+  // with overlapping carved masses, not just a decorative layer on the front.
+  for(const [c,X,Y,Z,w,h,d,limit] of pilot.reliefCores){
+   const floor=Y-h/2,head=Math.min(Y+h/2,limit),depth=head-floor;if(depth<.2)continue;
+   const n=Math.max(1,Math.ceil(depth/2.35)),step=depth/n;
+   for(let j=0;j<n;j++){
+    const f=HSH(X+j,Z),y=floor+(j+.50)*step-.20;
+    add(['bluff','crag','ledge'][j%3],rockMat,c,X+(f-.5)*.11,y,Z+(HSH(Z+j,X)-.5)*.11,w*.67,(step+.35)/1.58,d*.67,f*6.28);
+   }
+  }
+  for(const [x,z,a,b,head,bottom,cap] of pilot.reliefFaces){
+   const depth=head-bottom;if(depth<.42)continue;
+   const X=(x+.5)*U,Z=(z+.5)*U,n=Math.max(1,Math.ceil(depth/2.5)),step=depth/n;
+   for(let row=0;row<n;row++)for(let j=0;j<3;j++){
+    const f=HSH(x+j*.72+row*2.7,z+3),r=(j-.95)*U*.30,dy=HSH(x+j,z+row)*.11;
+    const x2=X+a*.31*U+Math.abs(b)*r,z2=Z+b*.31*U+Math.abs(a)*r;
+    const h=bottom+step*(row+.48)+dy;
+    add(['bluff','ledge','crag'][Math.floor(f*3)%3],rockMat,color(edges,x+j+row,z),x2,h,z2,.63+dy,(step+.17)/1.62,.62+dy,.5+j*.29,0,.07);
+    if(cap&&row===n-1&&(x+z+j)%3!==0)add('turf',matte,color(grasses,x+j,z),x2,head-.08+dy,z2,.58,.18,.57,.6+j);
+   }
+  }
+  for(const [x,z,head] of pilot.reliefCaps)for(let j=0;j<3;j++){
+   const h=HSH(x+j,z),a=2.4*j+h,X=(x+.5)*U+.51*Math.cos(a),Z=(z+.5)*U+.51*Math.sin(a);
+   add('ledge',rockMat,color(edges,x+j,z),X,head-.09+h*.12,Z,.50+.13*h,.35+.21*h,.56,a);
+   if(h>.24)add('turf',matte,color(grasses,x+j,z),X,head+.12+h*.12,Z,.49,.18,.51,a);
   }
  }
  for(const v of pointTree)tree(...v);
@@ -516,8 +547,10 @@ export function buildRice(T,U,art,pilot=null){
  for(const [key,part] of parts)if(key.startsWith('legacy-house:'))oldRows.add(part.rows);
   // A reusable building in local coordinates. The facade faces local +Z.
 
- const newLodge=buildTerraceLodge(T,U,m.walls[0],plankMat.map,rockMat.map,{top,scene});
- function houseStyle(f){newLodge.visible=f;for(const o of legacy)o.visible=!f}
+ const lodges=pilot?.lodges?pilot.lodges.map(spec=>{
+  const lodge=buildTerraceLodge(T,U,spec.footprint,plankMat.map,rockMat.map,{top,scene,upper:spec.upper});lodge.scale.fromArray(spec.scale);lodge.position.y+=spec.offset;return [spec,lodge];
+ }):[[null,buildTerraceLodge(T,U,m.walls[0],plankMat.map,rockMat.map,{top,scene})]];
+ function houseStyle(f){for(const [,lodge] of lodges)lodge.visible=f;for(const o of legacy)o.visible=!f}
  
  // Irrigation hardware sits in the channels, not across the crossing decks.
  if(!pilot)for(const [x,z,r] of [[11.3,30.9,0],[54.5,50.2,0],[8.6,60.9,0],[39.6,13.3,Math.PI/2],[49.5,65.8,0]]){
@@ -573,7 +606,7 @@ export function buildRice(T,U,art,pilot=null){
   o.receiveShadow=k!=='blade';
   for(let i=0;i<rows.length;i++){o.setMatrixAt(i,rows[i][0]);o.setColorAt(i,rows[i][1]);}
   o.computeBoundingSphere();scene.add(o);
-  if(oldRows.has(rows))legacy.push(o);o.userData.dryBud=k==='dryBud';o.userData.oldLeaves=material===willowLeaf||k==="oldCrown"||k==="oldThread"||k==="oldDiamond";o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);
+  if(oldRows.has(rows))legacy.push(o);o.userData.dryBud=k==='dryBud';o.userData.oldLeaves=material===willowLeaf||k==="oldCrown"||k==="oldThread"||k==="oldDiamond";o.userData.carved=shapes[k]||(k==='stone'&&material===rockMat?shapes.pebble:null);if(pilot?.urban&&['ledge','crag','bluff'].includes(k))o.receiveShadow=false;
  }
  // Falling sakura on the upper path, loose leaves and seed motes down in the valley.
  const wisps=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({transparent:false}),phone?92:164);
@@ -714,8 +747,15 @@ function createLook(){
  let a=j*2.4,r=Math.sqrt(HSH(x+j,z))*2.28,y=top(x,z)+size*(4.83-.31*r*r+HSH(z,j)*.62);
  scatter(canopies,x*U+r*size*Math.sin(a),y,z*U+r*size*Math.cos(a),.28+.3*HSH(j,z),.17,.39,a,.24*Math.sin(j),pink?[0xe5879e,0xffbbba,0xe06d90][j%3]:[0x669649,0x9ab958,0x41865c][j%3])}
  function mass(rows,geometry,mat){
- const obj=new T.InstancedMesh(geometry,mat,rows.length);
- rows.forEach(([mx,c],i)=>{obj.setMatrixAt(i,mx);obj.setColorAt(i,c)});obj.receiveShadow=true;additions.add(obj)}
+ const create=(subset,parent)=>{const obj=new T.InstancedMesh(geometry,mat,subset.length);
+ subset.forEach(([mx,c],i)=>{obj.setMatrixAt(i,mx);obj.setColorAt(i,c)});obj.receiveShadow=true;obj.computeBoundingSphere();parent.add(obj)};
+ if(!pilot?.urban){create(rows,additions);return}
+ // Large city: same vegetation instances, partitioned spatially for frustum
+ // culling instead of issuing a map-wide transparent vegetation batch.
+ const group=new T.Group(),bins=new Map();additions.add(group);
+ for(const row of rows){const e=row[0].elements,key=bucket(e[12],e[14]);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(row)}
+ for(const subset of bins.values())create(subset,group);
+ }
  const airy=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.89});
  airy.onBeforeCompile=s=>{
  s.uniforms.seasonTime=clock;
@@ -1018,11 +1058,14 @@ function createLook(){
  for(const o of waterObjects)o.material=f?ripple:waterMat;
  for(const o of ears)o.material=f?airy:leavesMat;
  scene.fog.density=f?.016:.013;scene.fog.color.set(f?0xb2d1d1:0x97bccc)}
- function reflect(renderer,camera,x,z){
+ function cull(camera){
  if(undergrowth.visible)for(const o of undergrowth.children){
   const sphere=o.boundingSphere;
   o.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+(phone?21:34))**2
  }
+ }
+ function reflect(renderer,camera,x,z){
+ cull(camera);
  if(!enabled||phone||elapsed-lastReflection<.065)return;
  lastReflection=elapsed;const level=base(x,z)-.39;planeY.value=level;
  mirror.copy(camera);mirror.position.y=2*level-camera.position.y;
@@ -1035,7 +1078,7 @@ function createLook(){
  for(const o of waterObjects)o.visible=false;
  additions.visible=false;renderer.setRenderTarget(target);renderer.render(scene,mirror)}
  finally{renderer.setRenderTarget(old);renderer.clippingPlanes=clips;renderer.shadowMap.autoUpdate=auto;additions.visible=true;for(const o of waterObjects)o.visible=true}}
- return {scene,light,map,animate,visual,look,season,reflect,relief,foliage,floorLook,highCanopy,houseStyle};
+ return {scene,light,map,animate,visual,look,season,reflect,relief,foliage,floorLook,highCanopy,houseStyle,lodges,cull};
 }
 
 export function jumpSurface(x,z){

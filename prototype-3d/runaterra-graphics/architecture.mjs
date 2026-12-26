@@ -1,4 +1,4 @@
-export function buildTerraceLodge(TH,unit,footprint,grain,slateMap,{top,scene}){
+export function buildTerraceLodge(TH,unit,footprint,grain,slateMap,{top,scene,upper=false}){
   const [left,north,wide,deep]=footprint,x=left+wide/2,z=north+deep/2;
   const house=new TH.Group(),batches=new Map(),tmp=new TH.Object3D(),Y=new TH.Vector3(0,1,0);
   house.position.set(x*unit,top(x,z),z*unit);scene.add(house);
@@ -115,7 +115,7 @@ export function buildTerraceLodge(TH,unit,footprint,grain,slateMap,{top,scene}){
    put(ring,brass,gold,[s*(W+.117),4.13,0],[.32,.32,.32],new TH.Quaternion().setFromAxisAngle(Y,Math.PI/2));
   }
   // Silk lanterns, woven baskets, rice sheaves and ceramic pots.
-  for(const s of [-1,1]){
+  if(!upper)for(const s of [-1,1]){
    const a=s*1.35,e=D+.86;
    line([a,3.21,e],[a,2.77,e],.022,ink,wood,true);
    put(ball,flame,0xffffff,[a,2.48,e],[.244,.334,.244]);
