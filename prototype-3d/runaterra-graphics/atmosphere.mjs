@@ -82,11 +82,11 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
  }));
  quad.frustumCulled=false;pass.add(quad);
  const hemi=scene.children.find(o=>o.isHemisphereLight);
- const render=(cam,active,seconds)=>{
+ const render=(cam,active,seconds,density=fogDensity)=>{
   sparks.visible=active;clock.value=seconds;
   if(!active){renderer.render(scene,cam);return}
   sun.color.set(0xffdfac);sun.intensity=4.04;hemi.color.set(0xa6cffa);hemi.intensity=.94;
-  scene.fog.color.set(0xc0d9d4);scene.fog.density=fogDensity;
+  scene.fog.color.set(0xc0d9d4);scene.fog.density=density;
   renderer.getDrawingBufferSize(size);target.setSize(size.x,size.y);
   try{renderer.setRenderTarget(target);renderer.render(scene,cam)}finally{renderer.setRenderTarget(null)}
   uniforms.inv.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);

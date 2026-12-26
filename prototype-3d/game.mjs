@@ -1,3 +1,4 @@
+import {createIoniaLandmarks} from "./runaterra-graphics/landmarks.mjs";
 import {buildIoniaRoof} from "./runaterra-graphics/ionia-roof.mjs";
 import {createCliffDetail,detailHall} from "./runaterra-graphics/placidium-detail.mjs";
 import {createPlacidiumLook} from "./runaterra-graphics/placidium-look.mjs";
@@ -267,6 +268,13 @@ function gate(x,z,w,h){
  box(g,ink,0,h-.3,.38,1.36,1.6,.23);box(g,gold,0,h-.31,.54,.73,.73,.14).rotation.z=pi/4
  merge(g)}
 gate(38,83.5,7.2,5.75);gate(13,54.1,8.31,7.6);
+// New original landmarks share the existing footprint and navigation.
+const landmarkArt=createIoniaLandmarks(T),landmarkPairs=[];
+let landmarkEnabled=true;
+function landmarkReplacement(old,build,dy=0,dz=0){
+ const next=group(S,old.position.x,old.position.y+dy,old.position.z+dz);
+ build(next);landmarkPairs.push({old,next});return next;
+}
 // Plaza abierta. Las dos alas se atenúan por separado.
 const hoop=new T.TorusGeometry(1,.018,8,72)
 function seal(g,y,radius){
@@ -287,7 +295,7 @@ function seal(g,y,radius){
  const crown=obj(65,13.4,2.4,13)
  for(let j of [0,1]){let rad=j?2.54:2.22;mesh(crown,hoop,gold,0,9,0,rad,rad,5)}
  for(let j=0;j<12;j++){let a=j*pi/6;mesh(crown,leaf,gold,2.54*sin(a),9+2.54*cos(a),0,.14,j%3?.32:.83,.14).rotation.z=-a}
- mesh(crown,leaf,0x48decb,0,9,0,.84,1.91,.73);merge(crown);blue(crown,0,9,.79)
+ mesh(crown,leaf,0x48decb,0,9,0,.84,1.91,.73);merge(crown);blue(crown,0,9,.79);landmarkReplacement(crown,landmarkArt.crown)
  for(let s of [-1,1]){
  let x=65+3.3*s,g=obj(x,15.2,2.85,19)
  walls.push([x-1,14.2,2,2])
@@ -312,7 +320,7 @@ function seal(g,y,radius){
  let a=-s*(2.15+k*.65),l=3+k
  box(g,red,a,11-l/2,0,.61,l,.09);box(g,gold,a,11.24-l,0,.62,.12,.1)
  mesh(g,leaf,gold,a,10.22-l,0,.12,.31,.12)}
- merge(g);blue(g,s*.36,10,2.16)
+ merge(g);blue(g,s*.36,10,2.16);landmarkReplacement(g,next=>landmarkArt.tower(next,s))
  }
 }
 
@@ -321,11 +329,11 @@ for(let j of [0,1,2])mesh(fnt,lawn,[0x6a7280,gold,0x57cabc][j],0,.21+j*.26,0,4.5
 for(let j=0;j<8;j++){let g=group(fnt);g.rotation.y=j*pi/4
  for(let k=0;k<3;k++)mesh(g,leaf,[cream,bronze,jade][k],0,1+k*.89,-2.8+k*.24,1.23-.26*k,1.63,.69).rotation.x=.39}
 for(let j=0;j<2;j++)mesh(fnt,new T.TorusGeometry(1.63+j*.5,.11,6,36),gold,0,5.78,0).rotation.y=j*pi/2
-mesh(fnt,leaf,jade,0,5.78,0,1,2,1);merge(fnt);blue(fnt,0,5.8,1.2)
+mesh(fnt,leaf,jade,0,5.78,0,1,2,1);merge(fnt);blue(fnt,0,5.8,1.2);landmarkReplacement(fnt,landmarkArt.shrine)
 let mem=obj(25,24.7,5,4)
 for(let i=0;i<6;i++)rock(mem,0x70776a,(i-2.5)*1.8,.7,0,1.82,1.48,1.39)
 box(mem,0x495966,0,2,0,4.4,4,.86);for(let j=0;j<3;j++)box(mem,gold,0,1.5+j*.63,.51,2.5-.3*j,.1,.1)
-merge(mem)
+merge(mem);landmarkReplacement(mem,landmarkArt.memorial,0,-.45)
 const span=group(S)
 for(let j=0;j<64;j++){
  let x=28+j/4,y=top(x,26),k=top(x+.25,26)
@@ -421,8 +429,8 @@ function fadeObject(g,hidden,dt){
  })
 }
 
-let yaw=0,pitch=.54,zoom=14,walk=0,time=0,route=[],notice=0,autoRun=false,lastMap=-1,visited=new Set,manual=0
-const spots=[['Puerta sur',38,86],['Santuario de Karma',26,80],['Pagoda',45,78.5],['Embarcadero',73,63],['Arco de la cresta',13,54],['Memorial',25,26],['Puente de Navori',36,26],['Cascada',62,25],['Plaza del Placidium',65,20]]
+let yaw=0,pitch=.54,zoom=14,walk=0,time=0,route=[],notice=0,autoRun=false,lastMap=-1,visited=new Set,manual=0,shrineFraming=null
+const spots=[['Puerta sur',38,86],['Santuario de Karma',26,80],['Santuario de Soraka',47,87],['Pagoda',45,78.5],['Embarcadero',73,63],['Arco de la cresta',13,54],['Memorial',25,26],['Puente de Navori',36,26],['Cascada',62,25],['Plaza del Placidium',65,20]]
 function msg(s){$('toast').textContent=s;notice=time+2.6;$('toast').style.opacity=1}
 function place(x,z){p.set(x*U,top(x,z)+.105,z*U);hero.rotation.y=pi;route=[]}
 function center(){yaw=0;pitch=.54;zoom=14;manual=time+3}
@@ -1083,7 +1091,7 @@ function render(dt){
  let x=p.x/U,z=p.z/U
  shade.position.copy(p);shade.position.y+=.045
  focus.copy(p);let view=clamp((32-z)/7,0,1)*clamp((13-abs(x-65))/5,0,1)*clamp((z-15)/5,0,1)*clamp((zoom-7)/7,0,1)
- focus.y+=1.13+6.05*view;let tilt=max(.2,pitch-.23*view)
+ focus.y+=1.13+6.05*view;if(shrineFraming){if(hypot(p.x-shrineFraming[0],p.z-shrineFraming[1])>.55)shrineFraming=null;else{focus.x+=(47*U-p.x)*.22;focus.z+=(84*U-p.z)*.22;focus.y+=.75;}}let tilt=max(.2,pitch-.23*view)
  cam.set(sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt)).multiplyScalar(zoom+view*19)
  for(let t=.15;t<1;t+=.05){
  let a=(p.x+cam.x*t)/U,b=(p.z+cam.z*t)/U
@@ -1097,6 +1105,10 @@ function render(dt){
   if(h.newGroup.visible){const X=h.newGroup.position.x-p.x,Z=h.newGroup.position.z-p.z,t=clamp((X*cam.x+Z*cam.z)/max(.001,cam.x**2+cam.z**2),0,1);
    fadeObject(h.newGroup,t>0&&hypot(X-cam.x*t,Z-cam.z*t)<max(h.w,h.d)*.72+.35&&h.newGroup.position.y+h.n*5+4>focus.y+t*cam.y-.77,dt);}
   h.newGroup.traverse(o=>{if(o.isPointLight)o.visible=pilotEnabled&&h.newGroup.visible&&hypot(h.x-x,h.z-z)<9});
+ }
+ for(const {old,next} of landmarkPairs){
+  next.visible=old.visible&&pilotEnabled&&landmarkEnabled;
+  if(next.visible){fadeObject(next,(old.userData.fade??1)<.65,dt);old.visible=false;}
  }
  if(pilotEnabled)for(const t of pilotTrees)t.g.visible=false;
  for(let i=0;i<petals.count;i++){
@@ -1128,7 +1140,7 @@ function render(dt){
  placPassFx??=makeIonia(T,S,sun,R,top,U,{w:W,h:H,Agua:D.Agua},{landmark:{x:65,z:20},moteCount:3500,fogDensity:.0085,shaftStrength:.35});
  (active?placPassFx:pilotFx)?.hide();
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
- try{(active?pilotFx:placPassFx)(C,true,time)}finally{R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1}
+ try{(active?pilotFx:placPassFx)(C,true,time,active&&landmarkEnabled?.016-.0055*view:undefined)}finally{R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1}
 }
 let riceActive=false,riceEnv=null,riceLock=0,riceMapTimer=0;
 const riceZoneId=[...document.querySelectorAll('b')].find(e=>e.textContent.includes('JO05'));
@@ -1409,15 +1421,22 @@ function renderExplore(dt){
 }
 
 const pilotPanel=document.createElement('div');pilotPanel.id='pilot-look';pilotPanel.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;background:#162d38ed;border:1px solid #dcb875;border-radius:26px;pointer-events:auto;';
-pilotPanel.innerHTML='<button data-look="old">V2 anterior</button><button data-look="new">Motor arrozales</button><button data-look="visit">Volver a la casa</button>';
+pilotPanel.innerHTML='<button data-look="old">V2</button><button data-look="v4">V4</button><button data-look="new">V5 · Monumentos</button><select id="landmark-visit" aria-label="Ir a monumento"><option value="">Ir a…</option><option value="plaza">Plaza del Placidium</option><option value="memorial">Memorial</option><option value="soraka">Santuario de Soraka</option><option value="casa">Casa de Navori</option></select>';
 document.body.append(pilotPanel);
-function refreshPilotPanel(){for(const b of pilotPanel.querySelectorAll('button')){b.style.cssText='border:0;border-radius:22px;padding:8px 13px;font:600 12px system-ui;cursor:pointer;background:'+(b.dataset.look===(pilotEnabled?'new':'old')?'#f0d496;color:#263743':'transparent;color:#fff4d8');}}
-function visitPilot(){if(riceActive||exploreKey||indoor||inspect||gesture)return;release();place(53.5,79.7);yaw=.28;pitch=.31;zoom=14.5;manual=time+5;}
+const landmarkViews={plaza:[65,20,.06,.37,16],memorial:[26.9,26.25,.65,.38,11.5],soraka:[50.2,84.8,1.44,.60,16],casa:[53.5,79.7,.28,.31,14.5]};
+function refreshPilotPanel(){const selected=!pilotEnabled?'old':landmarkEnabled?'new':'v4';for(const b of pilotPanel.querySelectorAll('button')){b.style.cssText='border:0;border-radius:22px;padding:8px 13px;font:600 12px system-ui;cursor:pointer;background:'+(b.dataset.look===selected?'#f0d496;color:#263743':'transparent;color:#fff4d8');}
+ const sel=$('landmark-visit');sel.style.cssText='border:0;border-radius:22px;padding:7px 10px;background:#1f3643;color:#fff4d8;font:600 12px system-ui;max-width:155px;cursor:pointer;';}
+function visitLandmark(key){if(riceActive||exploreKey||indoor||inspect||gesture||dialogueOpen)return;const [x,z,y,pit,zm]=landmarkViews[key];let a=x,b=z;
+ if(!valid(a,b)){let best=Infinity;for(let dz=-2;dz<=2;dz+=.25)for(let dx=-2;dx<=2;dx+=.25)if(valid(x+dx,z+dz)&&hypot(dx,dz)<best){best=hypot(dx,dz);a=x+dx;b=z+dz;}if(best===Infinity)return;}
+ release();place(a,b);shrineFraming=key==='soraka'?[p.x,p.z]:null;yaw=y;pitch=pit;zoom=zm;manual=time+5;lastMap=-1;}
+function visitPilot(){visitLandmark('plaza')}
 function togglePilot(value){pilotEnabled=value;setPilotVisibility();refreshPilotPanel();}
+function toggleLandmark(value){landmarkEnabled=value;togglePilot(true)}
 pilotPanel.querySelector('[data-look=old]').onclick=()=>togglePilot(false);
-pilotPanel.querySelector('[data-look=new]').onclick=()=>togglePilot(true);
-pilotPanel.querySelector('[data-look=visit]').onclick=visitPilot;
-addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&!riceActive&&!exploreKey&&!indoor&&!inspect)togglePilot(!pilotEnabled);});
+pilotPanel.querySelector('[data-look=v4]').onclick=()=>toggleLandmark(false);
+pilotPanel.querySelector('[data-look=new]').onclick=()=>toggleLandmark(true);
+$('landmark-visit').onchange=e=>{if(e.target.value)visitLandmark(e.target.value);e.target.value='';};
+addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&!riceActive&&!exploreKey&&!indoor&&!inspect)toggleLandmark(!landmarkEnabled);});
 refreshPilotPanel();
 let last=performance.now()
 function frame(now){panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;pilotPanel.style.display=riceActive||!!exploreKey||indoor||inspect||exploreMenu.open?"none":"flex";requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
