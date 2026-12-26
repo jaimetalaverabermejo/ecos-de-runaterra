@@ -143,13 +143,20 @@ float d=distance(v,cameraPosition);gl_FragColor=vec4(mix(c,vec3(.38,.60,.69),smo
 function pool(x,z,w,d,y){let a=new T.Mesh(new T.PlaneGeometry(w*U,d*U),sea);a.rotation.x=-pi/2;a.position.set(U*x,y,U*z);S.add(a)}
 pool(40,45,300,300,-1.23);pool(65,26,4,4,15.29)
 const cliffArt=createCliffDetail(T,U);
+// Comparison parcel: pre-existing house, paths, trees, ground heights and collider.
+const pilotBounds={x:49,z:70,w:14,h:11};
+const pilotContains=(x,z)=>x>=49&&x<63&&z>=70&&z<81;
+const pilotTile=(x,z)=>pilotContains(x,z)&&[1,2,4].includes(kind(x,z))&&!(D.Paths[ix(x,z)]>=2369&&D.Paths[ix(x,z)]<=2374);
+const pilotOldGround=group(S),pilotOldGrass=group(S),pilotTrees=[],pilotRoot=group(S);
+let pilotOldHouse=null,pilotEnv=null,pilotEnabled=true,pilotDawn=null,pilotFx=null,pilotWasActive=false;
+
 const stones=[0x878e83,0x939c93,0x84978d,0xafaf9d],slabs=[0xb8a894,0xc5b5a3,0xd8c6a9,0xc3b79f],greens=[0x518047,0x538449,0x528147]
 function flower(g,X,y,Z,high){
  for(let j=0;j<(high?6:4);j++){let a=j*2.4,h=high?r(.47,.88):r(.12,.33)
  mesh(g,leaf,colors([0x97bd56,0x6a9b48,0xb7bd50]),X+.14*sin(a),y+h*.48,Z+.14*cos(a),.068,h*.71,.05).rotation.set(.54*cos(a),a,.59*sin(a))}
  if(r()<.32)for(let j=0;j<3;j++)mesh(g,leaf,colors([0xffce65,0xff9fa2,0xffffda]),X+r(-.17,.17),y+r(.23,.36),Z+r(-.15,.15),.085,.067,.085)
 }
-function plant(x,z,s,pink){tree(x*U,z*U,s,pink);objects.push({g:trees.at(-1),w:3.64*s,h:6*s});walls.push([x-.25*s,z-.25*s,.5*s,.5*s])}
+function plant(x,z,s,pink){tree(x*U,z*U,s,pink);objects.push({g:trees.at(-1),w:3.64*s,h:6*s});walls.push([x-.25*s,z-.25*s,.5*s,.5*s]);if(pilotContains(x,z))pilotTrees.push({x,z,s,pink,g:trees.at(-1)})}
 for(let i=0;i<N;i++){
  let x=i%W,z=i/W|0,k=all[i],X=U*(x+.5),Z=U*(z+.5),y=top(x+.5,z+.5),g=chunk(x,z),p=D.Paths[i],o=D.Obstacles[i]
  if(!k)continue
@@ -170,12 +177,13 @@ for(let i=0;i<N;i++){
  }
  cliffArt.crest(x,z,best+.16);continue}
  if(x>=28&&x<44&&z>=25&&z<27||p==2355||p==2356)continue
+ const normalChunk=g;if(pilotTile(x+.5,z+.5))g=pilotOldGround;
  let plaza=D.GroundDetails[i]>0&&D.GroundDetails[i]<200||x>=60&&x<69&&z>=15&&z<=21,st=p>=2369&&p<=2374
  if(!st)mesh(g,soil,p?0x997c5c:plaza?0x999590:colors(greens),X,y-.12,Z,U+.001,.24,U+.001)
  else for(let j=0;j<8;j++){let t=(j+.5)/8,side=x==51||z>=76,a=x+(side?t:.5),b=z+(side?.5:t)
  mesh(g,soil,colors(slabs),a*U,top(a,b)-.235,b*U,side?U/8+.01:U,.52,side?U:U/8+.01)}
  if(st||dirs.some(([a,b])=>![1,2,4].includes(kind(x+a,z+b))||top(x+a+.5,z+b+.5)<y-.55)){
-  mesh(g,cliffCore,colors(stones),X,(y-2)/2-(st?.63:.14),Z,U*.77,y+2,U*.77);
+  mesh(normalChunk,cliffCore,colors(stones),X,(y-2)/2-(st?.63:.14),Z,U*.77,y+2,U*.77);
   for(const [a,b] of dirs){
    let next=kind(x+a,z+b),low=[1,2,4].includes(next)?top(x+a+.5,z+b+.5)-.20:-2;
    if(next===3||low>y-.57)continue;
@@ -189,6 +197,7 @@ for(let i=0;i<N;i++){
  for(let j=0;j<(D.TallGrass[i]?13:5);j++)flower(g,X+r(-1,1),y,Z+r(-1,1),!!D.TallGrass[i])
  if(D.GroundDetails[i]>=2334&&D.GroundDetails[i]<2350)rock(g,0x8e9181,X,y,Z,.49,.35,.47)
  }
+ g=normalChunk;
  if(o>=1331&&o<=1500&&o%2===1)plant(x+1,z+.55,r(.84,1.24),[1391,1395,1399].includes(o))
  if(D.Vallas[i]&&D.Vallas[i]<6100){box(g,red,X,y+.57,Z,U,.12,.13);box(g,wood,X,y+.25,Z,U,.1,.1);box(g,wood,X-U/2,y+.46,Z,.17,1,.17);box(g,gold,X-U/2,y+1,Z,.23,.09,.23)}
  if(D.Decoration[i]==3164)lamp(g,X,y,Z,1.25)
@@ -206,7 +215,7 @@ function roof(g,w,d,y,H,c=marine){
  (g.userData.roofs??=[]).push(buildIoniaRoof(T,w,d,y,H,c));
 }
 function hall(x,z,w,d,n=1,c=marine){
- let g=obj(x,z,max(w,d)*.72,n*5+4),h=0
+ let g=obj(x,z,max(w,d)*.72,n*5+4),h=0;if(x===53.5&&z===75.47)pilotOldHouse=g;
  for(let j=0;j<n;j++){
  let Y=n>1?3.68:4.15
  box(g,0x626671,0,h+.25,0,w+.57,.55,d+.57);box(g,cream,0,h+Y/2,0,w,Y-.36,d)
@@ -336,6 +345,7 @@ for(let [x,z] of [[13,61],[13,58],[38,81],[38,85],[16,42],[23,29],[59,26],[48,26
  mesh(g,twig,0x63833c,a*U,y+h/2,b*U,.06,h,.06)
  for(let t=0;t<6;t++)mesh(g,leaf,colors([0x4e893d,0x73a744,0x91b354]),a*U+r(-.37,.37),y+h-r(0,1.3),b*U,.12,.08,.51).rotation.set(r(-.85,.85),r(0,6),.2)
  }}
+merge(pilotOldGround);
 for(let g of chunks.values()){merge(g);for(let o of g.children)if(o.geometry===leaf)o.castShadow=false}
 for(let j=0;j<130;j++){let a=j*.48,x=40+cos(a)*r(61,79),z=45+sin(a)*r(66,78);cliffArt.mountain(x*U,z*U,-4,r(7,23),r(14,48),r(7,23),a)}
 cliffArt.flush(S);merge(land)
@@ -403,7 +413,35 @@ function place(x,z){p.set(x*U,top(x,z)+.105,z*U);hero.rotation.y=pi;route=[]}
 function center(){yaw=0;pitch=.54;zoom=14;manual=time+3}
 place(...D.Spawns[0])
 indexWalls()
-placStyle.ground(S,{W,H,U,kind,top,free,paths:D.Paths,tall:D.TallGrass});
+placStyle.ground(S,{W,H,U,kind,top,free:(x,z)=>free(x,z)&&!pilotTile(x,z),paths:D.Paths,tall:D.TallGrass});
+placStyle.ground(pilotOldGrass,{W,H,U,kind,top,free:(x,z)=>free(x,z)&&pilotTile(x,z),paths:D.Paths,tall:D.TallGrass});
+function buildPilotParcel(){
+ const {x:ox,z:oz,w,h}=pilotBounds,inside=(x,z)=>x>=0&&z>=0&&x<w&&z<h,ix=(x,z)=>Math.floor(x)+w*Math.floor(z);
+ const m={w,h,beds:[],bridges:[],rails:[],walls:[[51.25-ox,74-oz,4.5625,2.8125]]};
+ const keys=['Obstacles','GroundDetails','Ledges_down','Paths','Structures','TallGrass','Agua','b'];
+ keys.forEach(k=>m[k]=new Array(w*h).fill(0));
+ for(let z=0;z<h;z++)for(let x=0;x<w;x++){
+  const i=x+z*w,j=(x+ox)+(z+oz)*W;
+  for(const key of keys)if(D[key])m[key][i]=D[key][j];
+  // The actual collision rectangles remain in JO05. Keep their footprints free of meadow.
+  if(!free(x+ox+.5,z+oz+.5)&&!m.Paths[i])m.Structures[i]||=1;
+  if(!pilotTile(x+ox+.5,z+oz+.5)){m.Agua[i]=0;m.Paths[i]=0;}
+ }
+ const has=(x,z,key)=>inside(x,z)&&m[key][ix(x,z)],road=(x,z)=>has(x,z,'Paths'),wheat=()=>false,wet=(x,z)=>!!has(x,z,'Agua');
+ const localTop=(x,z)=>top(x+ox,z+oz),include=(x,z)=>inside(x,z)&&pilotTile(x+ox,z+oz);
+ const env=buildDetailedRice(T,U,{grass,planks,slate},{m,W:w,H:h,ix,inside,has,road,wheat,wet,base:localTop,top:localTop,include,
+  pointTree:pilotTrees.map(t=>[t.x-ox,t.z-oz,t.s,t.pink]),stairRuns:[],willow:{x:-999,z:-999},lamps:[]});
+ // Apply the same approved switches and materials as JO04, then anchor the visual-only group to JO05.
+ env.look(true);env.season(true);env.relief(true);env.foliage(true);env.floorLook(true);env.highCanopy(true);env.houseStyle(true);
+ pilotRoot.position.set(ox*U,.008,oz*U);
+ for(const child of [...env.scene.children])if(!child.isLight&&child!==env.light.target)pilotRoot.add(child);
+ return env;
+}
+pilotEnv=buildPilotParcel();
+function setPilotVisibility(){
+ pilotRoot.visible=pilotEnabled;pilotOldGround.visible=pilotOldGrass.visible=!pilotEnabled;
+}
+setPilotVisibility();
 const can=new Uint8Array(N),links=Array.from({length:N},()=>[])
 for(let i=0;i<N;i++)can[i]=+valid(i%W+.5,(i/W|0)+.5)
 for(let i=0;i<N;i++)if(can[i])for(let [u,v] of dirs){
@@ -1028,6 +1066,7 @@ function render(dt){
  let X=g.position.x-p.x,Z=g.position.z-p.z,t=clamp((X*cam.x+Z*cam.z)/max(.001,cam.x**2+cam.z**2),0,1)
  g.visible=hypot(X,Z)<102
  if(g.visible)fadeObject(g,t>0&&hypot(X-cam.x*t,Z-cam.z*t)<w+.35&&g.position.y+h>focus.y+t*cam.y-.77,dt)}
+ if(pilotEnabled){if(pilotOldHouse)pilotOldHouse.visible=false;for(const t of pilotTrees)t.g.visible=false;}
  for(let i=0;i<petals.count;i++){
  dummy.position.set(p.x+((i*73.31+time*.86-p.x)%32+64)%32-16,p.y+9-(i*1.1+time*.49)%10,p.z+((i*29.12-p.z+sin(i+time))%32+64)%32-16)
  dummy.rotation.set(i+time,i,time+i);dummy.scale.set(.047,.097,.022);dummy.updateMatrix();petals.setMatrixAt(i,dummy.matrix)}
@@ -1041,9 +1080,23 @@ function render(dt){
  drawMap()}
  placStyle.tick(time);
  sun.position.copy(p).add(new V(-18,17,11));
+ const active=pilotEnabled&&x>=45&&x<67&&z>=66&&z<85;
+ const hemi=S.children.find(o=>o.isHemisphereLight);
+ if(active){
+  pilotEnv.animate(dt,x-pilotBounds.x,z-pilotBounds.z);
+  pilotDawn??=morning({scene:S,light:sun},{inside:(a,b)=>a>=46&&a<67&&b>=68&&b<=84,top,w:W,h:H,heroRim:false});
+  pilotDawn(true);S.environment=pilotEnv.scene.environment;S.environmentIntensity=pilotEnv.scene.environmentIntensity;
+  hemi.groundColor.copy(pilotEnv.scene.children.find(o=>o.isHemisphereLight).groundColor);
+  sun.shadow.radius=pilotEnv.light.shadow.radius;sun.shadow.normalBias=pilotEnv.light.shadow.normalBias;sun.shadow.bias=pilotEnv.light.shadow.bias;
+  pilotFx??=makeIonia(T,S,sun,R,top,U,{w:W,h:H,Agua:D.Agua},{landmark:{x:53.5,z:75.47},moteCount:IONIA_PRESET.moteCount});
+ }else if(pilotWasActive){
+  pilotDawn?.(false);S.environment=null;hemi.groundColor.set(0x828cba);sun.shadow.radius=1;sun.shadow.normalBias=.025;sun.shadow.bias=-.00022;
+ }
+ pilotWasActive=active;
  placPassFx??=makeIonia(T,S,sun,R,top,U,{w:W,h:H,Agua:D.Agua},{landmark:{x:65,z:20},moteCount:3500,fogDensity:.0085,shaftStrength:.35});
+ (active?placPassFx:pilotFx)?.hide();
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
- try{placPassFx(C,true,time)}finally{R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1}
+ try{(active?pilotFx:placPassFx)(C,true,time)}finally{R.toneMapping=T.NoToneMapping;R.toneMappingExposure=1}
 }
 let riceActive=false,riceEnv=null,riceLock=0,riceMapTimer=0;
 const riceZoneId=[...document.querySelectorAll('b')].find(e=>e.textContent.includes('JO05'));
@@ -1110,7 +1163,7 @@ function riceMotion(dt){
 let dawn;
 let ioniaPass;
 
-function morning(env){
+function morning(env,{inside:regionInside=riceInside,top:regionTop=riceTop,w=72,h=76,heroRim=true}={}){
  const group=new T.Group(),sun=env.light,hemi=env.scene.children.find(o=>o.isHemisphereLight);
  env.scene.add(group);
  const clock={value:0},rim={value:0};
@@ -1136,13 +1189,13 @@ function morning(env){
  #include <colorspace_fragment>
  }`});
  const plane=new T.PlaneGeometry(1,1);
- for(let x=3;x<72;x+=8)for(let z=4;z<76;z+=7){
+ for(let x=3;x<w;x+=8)for(let z=4;z<h;z+=7){
  const i=x*17+z*31,px=x+2*sin(i),pz=z+2*cos(i);
- if(!riceInside(px,pz))continue;
- const o=new T.Mesh(plane,mist);o.position.set(px*U,riceTop(px,pz)+.75,pz*U);
+ if(!regionInside(px,pz))continue;
+ const o=new T.Mesh(plane,mist);o.position.set(px*U,regionTop(px,pz)+.75,pz*U);
  o.scale.set(23+6*sin(i),4+cos(i),1);o.rotation.y=i;group.add(o)}
  const mats=new Set();
- hero.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial)mats.add(m)});
+ if(heroRim)hero.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.isMeshStandardMaterial)mats.add(m)});
  for(const m of mats){
  const prev=m.onBeforeCompile;
  m.onBeforeCompile=function(s,r){prev.call(this,s,r);s.uniforms.navoriRim=rim;
@@ -1323,8 +1376,19 @@ function renderExplore(dt){
  R.render(env.scene,C);
 }
 
+const pilotPanel=document.createElement('div');pilotPanel.id='pilot-look';pilotPanel.style.cssText='position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:4px;background:#162d38ed;border:1px solid #dcb875;border-radius:26px;pointer-events:auto;';
+pilotPanel.innerHTML='<button data-look="old">V2 anterior</button><button data-look="new">Motor arrozales</button><button data-look="visit">Ir a la prueba</button>';
+document.body.append(pilotPanel);
+function refreshPilotPanel(){for(const b of pilotPanel.querySelectorAll('button')){b.style.cssText='border:0;border-radius:22px;padding:8px 13px;font:600 12px system-ui;cursor:pointer;background:'+(b.dataset.look===(pilotEnabled?'new':'old')?'#f0d496;color:#263743':'transparent;color:#fff4d8');}}
+function visitPilot(){if(riceActive||exploreKey||indoor||inspect||gesture)return;release();place(53.5,79.7);yaw=.28;pitch=.31;zoom=14.5;manual=time+5;}
+function togglePilot(value){pilotEnabled=value;setPilotVisibility();refreshPilotPanel();}
+pilotPanel.querySelector('[data-look=old]').onclick=()=>togglePilot(false);
+pilotPanel.querySelector('[data-look=new]').onclick=()=>togglePilot(true);
+pilotPanel.querySelector('[data-look=visit]').onclick=visitPilot;
+addEventListener('keydown',e=>{if(!e.repeat&&e.code==='KeyV'&&!riceActive&&!exploreKey&&!indoor&&!inspect)togglePilot(!pilotEnabled);});
+refreshPilotPanel();
 let last=performance.now()
-function frame(now){panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
+function frame(now){panel.hidden=!riceActive||!!exploreKey||exploreMenu.open;pilotPanel.style.display=riceActive||!!exploreKey||indoor||inspect||exploreMenu.open?"none":"flex";requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.08);last=now;if($('atlas').hidden&&!dialogueOpen&&!exploreMenu.open)(exploreKey?renderExplore(dt):riceActive?renderRice(dt):renderPlacidiumLinked(dt))}
 if(document.body.dataset.start==='rice'||location.hash==='#arrozales'){
  heroLoading.then(()=>{swapRice(true);p.set(14*U,riceTop(14,14.4)+.103,14.4*U);yaw=.28;pitch=.27;zoom=14.5;frame(performance.now())})
-}else frame(last);$('loader').textContent='Cargando personajes…'
+}else{if(document.body.dataset.start==='pilot')visitPilot();frame(last)};$('loader').textContent='Cargando personajes…'

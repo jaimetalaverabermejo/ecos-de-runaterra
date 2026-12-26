@@ -82,7 +82,7 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
  }));
  quad.frustumCulled=false;pass.add(quad);
  const hemi=scene.children.find(o=>o.isHemisphereLight);
- return (cam,active,seconds)=>{
+ const render=(cam,active,seconds)=>{
   sparks.visible=active;clock.value=seconds;
   if(!active){renderer.render(scene,cam);return}
   sun.color.set(0xffdfac);sun.intensity=4.04;hemi.color.set(0xa6cffa);hemi.intensity=.94;
@@ -94,4 +94,5 @@ export function makeIonia(TH,scene,sun,renderer,height,unit,map,{landmark=null,m
   uniforms.shadowDepth.value=sun.shadow.map.depthTexture;
   renderer.toneMappingExposure=1.01;renderer.render(pass,ortho)
  }
+ render.hide=()=>{sparks.visible=false};return render;
 }

@@ -1,35 +1,29 @@
-"""Rebuild standalone Placidium HTML from the approved Navori modular export.
-
-Usage: python prototype-3d/runaterra-graphics/build-placidium-preview.py Navori_Modular.html Placidium_v2.html
-The template provides the embedded WebGL engine, original models, assets and JO04/other
-scene implementations. The JO04 relief extraction preserves identical geometry;
-if JO04 data or geometry changes, rebuild that template before using this adapter.
+"""Rebuild standalone JO05 preview using current JO04 and JO05 source modules.
+Usage: python build-placidium-preview.py Navori_Modular.html output.html [debug]
+Template supplies only embedded WebGL engine, original model/assets and other scenes.
 """
 from pathlib import Path
-import re
-import sys
-if len(sys.argv)!=3:
-    raise SystemExit(__doc__)
+import re,sys
 root=Path(__file__).resolve().parent
 src=Path(sys.argv[1]).read_text()
-game=(root.parent/'game.mjs').read_text()
-start=src.index('var $2 =')
-end=src.index('\n})();',start)
-if 'var heroLoading =' not in src[start:end] or 'const assetTable=' not in src:
-    raise ValueError('Expected approved Navori modular export')
-# A function scope is essential: a plain block in the non-strict standalone
-# bundle leaks function declarations (notably top/free/valid) into JO04.
-insert='const riceImports={riceSurface:jumpSurface,riceMap:m,riceInside:inside,riceTop:top,riceValid:valid,riceCanopy:canopy,riceWillow:willow,buildDetailedRice:buildRice};\n(()=>{\nconst {riceSurface,riceMap,riceInside,riceTop,riceValid,riceCanopy,riceWillow,buildDetailedRice}=riceImports;\nconst T=three_exports,cloneRig=clone;\n'
+a=src.index('var $2 =');b=src.index('\n})();',a)
+assert 'var heroLoading =' in src[a:b] and 'const assetTable=' in src
+def body(path):
+ s=path.read_text();s=re.sub(r'\bimport [^;\n]*;\s*','',s);return re.sub(r'\bexport (?=function|const)','',s)
+# Both map modules have their own function scope; no accidental JO05 collision overwrite.
+insert='const riceImports=(()=>{\n'
+for name in ['materials','vegetation','relief','architecture']:
+ insert+=body(root/f'{name}.mjs')+'\n'
+insert+=body(root.parent/'rice-detail.mjs')+'\nreturn {riceSurface:jumpSurface,riceMap:m,riceInside:inside,riceTop:top,riceValid:valid,riceCanopy:canopy,riceWillow:willow,buildDetailedRice:buildRice};\n})();\n(()=>{\nconst {riceSurface,riceMap,riceInside,riceTop,riceValid,riceCanopy,riceWillow,buildDetailedRice}=riceImports;\nconst T=three_exports,cloneRig=clone;\n'
 for name in ['atmosphere','ionia-preset','materials','vegetation','placidium-look','relief','ionia-roof','placidium-detail']:
-    module=(root/f'{name}.mjs').read_text()
-    module=re.sub(r'\bimport [^;\n]*;\s*','',module)
-    module=re.sub(r'\bexport (?=function|const)','',module)
-    insert+=module+'\n'
-game=re.sub(r'\bimport [^;\n]*;\s*','',game)
-game=game.replace(".load('./assets/'+name+'.png')",".load(assetTable['./assets/'+name+'.png'])").replace('await fetch(url)','await fetch(assetTable[url]||url)')
-game=game.replace("import('./basilich.mjs')","Promise.resolve().then(()=>(init_basilich(),basilich_exports))").replace("import('./bandle.mjs')","Promise.resolve().then(()=>(init_bandle(),bandle_exports))")
-src=src[:start]+insert+game+'\n})();'+src[end:]
-src=src.replace('<body data-start="rice">','<body data-start="plac">',1)
-if '<body data-start="plac">' not in src:
-    raise ValueError('Unexpected start marker')
+ insert+=body(root/f'{name}.mjs')+'\n'
+g=body(root.parent/'game.mjs')
+g=g.replace(".load('./assets/'+name+'.png')",".load(assetTable['./assets/'+name+'.png'])").replace('await fetch(url)','await fetch(assetTable[url]||url)')
+g=g.replace("import('./basilich.mjs')","Promise.resolve().then(()=>(init_basilich(),basilich_exports))").replace("import('./bandle.mjs')","Promise.resolve().then(()=>(init_bandle(),bandle_exports))")
+if len(sys.argv)>3:
+ hook="""window.pilotTest={state(){return {p:p.toArray(),valid:riceActive?riceValid(p.x/U,p.z/U):valid(p.x/U,p.z/U),riceActive,enabled:pilotEnabled,hero:!!player.asset,pilotTrees:pilotTrees.length,visual:pilotEnv.visual,gesture:gesture?.kind??null}},pose(){visitPilot();render(0)},toggle(f){togglePilot(f);render(0)},nav(){let h=2166136261;for(let z=.25;z<H;z+=.5)for(let x=.25;x<W;x+=.5)for(let v of [+free(x,z),+valid(x,z),Math.round(top(x,z)*1000),Math.round(placPass(x,z)*1000)])h=Math.imul(h^(v|0),16777619);return {h,walkable:can.reduce((a,b)=>a+b,0),links:links.reduce((a,b)=>a+b.length,0),walls:walls.length}},step(dt){riceActive?renderRice(dt):render(dt)}};\n"""
+ g=g.replace('let last=performance.now()',hook+'let last=performance.now()',1)
+src=src[:a]+insert+g+'\n})();'+src[b:]
+src=src.replace('<body data-start="rice">','<body data-start="pilot">',1)
+assert '<body data-start="pilot">' in src
 Path(sys.argv[2]).write_text(src)

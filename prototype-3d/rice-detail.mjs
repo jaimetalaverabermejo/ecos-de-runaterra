@@ -81,7 +81,9 @@ export function valid(x,z,prev=top(x,z)){
  const y=top(x,z);
  return Math.abs(y-prev)<.62&&free(x,z)&&rim.every(([a,b])=>free(x+a,z+b)&&Math.abs(top(x+a,z+b)-y)<.62);
 }
-export function buildRice(T,U,art){
+const approvedRiceContext={m,W,H,ix,inside,has,road,wheat,wet,base,top,pointTree,stairRuns,willow,include:()=>true};
+export function buildRice(T,U,art,pilot=null){
+ const {m,W,H,ix,inside,has,road,wheat,wet,base,top,pointTree,stairRuns,willow,include}=pilot??approvedRiceContext;
  const {grass,planks,slate}=art,scene=new T.Scene(),sky=0xa7cddd;
  scene.background=new T.Color(sky);scene.fog=new T.FogExp2(0x97bccc,.013);
  scene.add(new T.HemisphereLight(0xfffaff,0x828c83,1.66));
@@ -292,6 +294,7 @@ export function buildRice(T,U,art){
   visual.trees++;
  }
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
+  if(!include(x+.5,z+.5))continue;
   const i=x+z*W,p=m.Paths[i],o=m.Obstacles[i],bed=!!wheat(x+.5,z+.5),water=m.Agua[i]||bed;
   let kind=p?(water?3:1):bed?4:m.Agua[i]?2:cliff(o)?5:0;
   if(p||water)surf(x,z,kind,2);
@@ -412,7 +415,7 @@ export function buildRice(T,U,art){
    }
   }
  }
- pinkWillow();
+ if(!pilot)pinkWillow();
  // All five decks and rail colliders share the same Tiled rectangles.
  for(const [a,b,w,h,east] of m.bridges){
   const length=(east?w:h)*U,width=(east?h:w)*U,count=Math.ceil(length/.33);
@@ -447,7 +450,7 @@ export function buildRice(T,U,art){
  // Shore slabs, reeds and inlet stones are outside the path mask. Their
  // footprints are smaller than the blocked strips under them.
  for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){
-  if(!wet(x+.5,z+.5)||road(x+.5,z+.5))continue;
+  if(!include(x+.5,z+.5)||!wet(x+.5,z+.5)||road(x+.5,z+.5))continue;
   for(const [a,b] of cardinal){
    const nx=x+.5+a,nz=z+.5+b,g=HSH(nx,nz);
    if(wet(nx,nz)||road(nx,nz)||g<.22)continue;
@@ -509,7 +512,7 @@ export function buildRice(T,U,art){
   B('box',plankMat,teal,0,4.87,0,w*.95,.25,.32);
   B('box',rockMat,0x7c8881,0,.125,d/2-.20,1.68,.22,.52);
  }
- oldHouse=true;farmhouse();oldHouse=false;
+ if(!pilot){oldHouse=true;farmhouse();oldHouse=false;}
  for(const [key,part] of parts)if(key.startsWith('legacy-house:'))oldRows.add(part.rows);
   // A reusable building in local coordinates. The facade faces local +Z.
 
@@ -517,8 +520,8 @@ export function buildRice(T,U,art){
  function houseStyle(f){newLodge.visible=f;for(const o of legacy)o.visible=!f}
  
  // Irrigation hardware sits in the channels, not across the crossing decks.
- for(const [x,z,r] of [[11.3,30.9,0],[54.5,50.2,0],[8.6,60.9,0],[39.6,13.3,Math.PI/2],[49.5,65.8,0]]){
-  if(!wet(x,z)||road(x,z))continue;
+ if(!pilot)for(const [x,z,r] of [[11.3,30.9,0],[54.5,50.2,0],[8.6,60.9,0],[39.6,13.3,Math.PI/2],[49.5,65.8,0]]){
+  if(!include(x+.5,z+.5)||!wet(x,z)||road(x,z))continue;
   const [X,Z]=loc(x,z),y=base(x,z),along=(p)=>[X+p*Math.cos(r),Z+p*Math.sin(r)];
   for(const a of [-1,1]){
    const [u,v]=along(a*.95);
@@ -530,6 +533,8 @@ export function buildRice(T,U,art){
   add('orb',smoothMat,bronze,X,y+1.23,Z,.14,.13,.14);
  }
  // A copper weather vane, woven baskets, and a sheltered workbench anchor the farm.
+ const vane=new T.Group();
+ if(!pilot){
  const px=15.97,pz=12.28,[fx,fz]=loc(px,pz),fy=top(px,pz);
  for(const a of [-1,1]){
   add('box',plankMat,0x664c3d,fx+a*.50,fy+.35,fz+.56,.15,.65,.42);
@@ -537,22 +542,23 @@ export function buildRice(T,U,art){
   add('orb',smoothMat,0xad9b58,fx+a*.59,fy+.49,fz+.76,.27,.12,.27,a);
  }
  add('box',plankMat,0x936a48,fx,fy+.69,fz+.50,1.32,.11,.61);
- const vane=new T.Group();vane.position.set(fx+.22,fy+2.60,fz);scene.add(vane);
+ vane.position.set(fx+.22,fy+2.60,fz);scene.add(vane);
  const vg=new T.Mesh(new T.BoxGeometry(.78,.069,.061),new T.MeshStandardMaterial({color:bronze,metalness:.48,roughness:.36}));vane.add(vg);
  const vv=new T.Mesh(new T.ConeGeometry(.19,.36,3),vg.material);vv.position.x=.42;vv.rotation.z=-Math.PI*.5;vane.add(vv);
  beam('wood',plankMat,0x6a483d,[fx+.22,fy,fz],[fx+.22,fy+2.61,fz],.10);
+ }
  
  const lampSpots=[[34.73,2.2],[37.25,2.2],[25.68,72.9],[29.24,72.9],[15.18,14.2],[34.66,11.50],[37.32,15.46],[23.58,37.30],[26.30,32.13],[51.35,19.65],[55.19,22.26],[51.45,39.53],[55.35,42.23],[47.43,57.66],[51.34,60.02]];
- for(const [x,z] of lampSpots)if(!road(x,z)&&!wet(x,z))lamp(x,z,.85+HSH(x,z)*.14);
+ for(const [x,z] of (pilot?pilot.lamps:lampSpots))if(!road(x,z)&&!wet(x,z))lamp(x,z,.85+HSH(x,z)*.14);
  // Low silhouettes make the field edges read as woods rather than as the end of the grid.
- for(let i=0;i<75;i++){
+ if(!pilot)for(let i=0;i<75;i++){
   const side=i%4, z=side<2?HSH(i,.12)*H:side===2?-2.4-HSH(i,.8)*7:H+2.4+HSH(i,.8)*8;
   const x=side<2?(side===0?-3.2:HSH(i,.5)*5+W+2)+(side===0?-HSH(i,1)*5:0):HSH(i,.7)*W;
   const [a,b]=loc(x,z),k=HSH(z,x),y=base(x,z)-1.9;
   add('stone',matte,color([0x4a7561,0x547d66,0x5f866c,0x6c967c],x,z),a,y+.8+k*3,b,4+k*3,4+k*6,4+k*3,k*8);
  }
  const apron=new T.Mesh(new T.PlaneGeometry((W+150)*U,(H+150)*U),new T.MeshStandardMaterial({color:0x667c69,roughness:.97}));
- apron.rotation.x=-Math.PI/2;apron.position.set(W*U/2,-1.92,H*U/2);apron.receiveShadow=true;scene.add(apron);
+ apron.rotation.x=-Math.PI/2;apron.position.set(W*U/2,-1.92,H*U/2);apron.receiveShadow=true;if(!pilot)scene.add(apron);
  for(const {pos,cols,uv,water,surfacePass} of surfaces.values()){
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
@@ -571,14 +577,14 @@ export function buildRice(T,U,art){
  }
  // Falling sakura on the upper path, loose leaves and seed motes down in the valley.
  const wisps=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({transparent:false}),phone?92:164);
- wisps.frustumCulled=false;scene.add(wisps);
+ wisps.frustumCulled=false;if(!pilot)scene.add(wisps);
  for(let i=0;i<wisps.count;i++)wisps.setColorAt(i,new T.Color(i%5===0?0xe8a3af:i%3===0?0xcad77d:0xf0cd88));
  const willowMotes=new T.InstancedMesh(geo.leaf,new T.MeshBasicMaterial({color:0xf7a9bd}),phone?34:58);
- willowMotes.frustumCulled=false;scene.add(willowMotes);
+ willowMotes.frustumCulled=false;if(!pilot)scene.add(willowMotes);
  let elapsed=0;
  const mod=(a,b)=>((a%b)+b)%b;
  function animate(dt,x,z){
-  elapsed+=dt;clock.value=elapsed;vane.rotation.y=.73+.47*Math.sin(elapsed*.67)+.20*Math.sin(elapsed*1.63);
+  elapsed+=dt;clock.value=elapsed;if(pilot)return;vane.rotation.y=.73+.47*Math.sin(elapsed*.67)+.20*Math.sin(elapsed*1.63);
   const span=31,centerX=x*U,centerZ=z*U;
   for(let i=0;i<wisps.count;i++){
    const h=HSH(i,.6),a=centerX+mod(i*73.31+elapsed*(.71+h*.48)-centerX,span)-span*.5,
@@ -631,7 +637,7 @@ function createLook(){
  let f=1-strength*max(0,1-((x-i)**2+(z-j)**2)/(r*r))**2;
  for(let c=0;c<3;c++)field[(j*w+i)*4+c]*=f}}
  for(const [x,z,s] of pointTree)contact(x,z,1.35*s,.48);
- contact(willow.x,willow.z,2.4,.5);
+ if(!pilot)contact(willow.x,willow.z,2.4,.5);
  for(const {k,rows,material} of parts.values())if(material===rockMat||geo[k]===geo.wood||k==='box')for(const [mat] of rows){
  const e=mat.elements,x=e[12]/U,z=e[14]/U;if(!inside(x,z))continue;
  const r=hypot(e[0],e[1],e[2]),y=hypot(e[4],e[5],e[6]);
@@ -642,7 +648,7 @@ function createLook(){
  ground.onBeforeCompile=s=>{
  s.uniforms.biome={value:atlas};s.uniforms.edgeBlend=underGrowthMix;
  s.vertexShader='varying vec2 worldField;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworldField=position.xz/vec2('+W*U+','+H*U+');');
- s.fragmentShader='uniform float edgeBlend; uniform sampler2D biome; varying vec2 worldField;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec2 uv6=worldField*vec2(64.,76.);vec2 warp6=sin(uv6.yx*12.+cos(uv6*7.))*.0013+sin(uv6*32.)*.00054;vec4 earth=texture2D(biome,worldField+edgeBlend*warp6);float grit6=sin(uv6.x*126.+sin(uv6.y*99.))*cos(uv6.y*156.);earth.rgb*=1.+edgeBlend*(.046*grit6+.052*sin(uv6.x*4.3+uv6.y*2.7));diffuseColor.rgb*=pow(earth.rgb,vec3(2.2));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.46+.54*earth.a;')};
+ s.fragmentShader='uniform float edgeBlend; uniform sampler2D biome; varying vec2 worldField;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec2 uv6=worldField*vec2('+W+'.,'+H+'.);vec2 warp6=sin(uv6.yx*12.+cos(uv6*7.))*.0013+sin(uv6*32.)*.00054;vec4 earth=texture2D(biome,worldField+edgeBlend*warp6);float grit6=sin(uv6.x*126.+sin(uv6.y*99.))*cos(uv6.y*156.);earth.rgb*=1.+edgeBlend*(.046*grit6+.052*sin(uv6.x*4.3+uv6.y*2.7));diffuseColor.rgb*=pow(earth.rgb,vec3(2.2));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.46+.54*earth.a;')};
  const wood2=new T.MeshStandardMaterial({...timber,roughness:1});wood2.normalScale.setScalar(.55);
  wood2.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
  vec2 grain=length(instanceMatrix[0].xyz)<length(instanceMatrix[2].xyz)?uv.yx:uv;
@@ -696,7 +702,7 @@ function createLook(){
  function scatter(list,x,y,z,w,h,d,yaw,roll,c){
  temp.position.set(x,y,z);temp.rotation.set(0,yaw,roll,'YXZ');temp.scale.set(w,h,d);temp.updateMatrix();list.push([temp.matrix.clone(),new T.Color(c)])}
  for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){
- if(wet(x,z)||road(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))continue;
+ if(!include(x+.5,z+.5)||wet(x,z)||road(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))continue;
  const edge=cardinal.some(([a,b])=>wet(x+a,z+b)),path=cardinal.some(([a,b])=>road(x+a,z+b));
  if(!edge&&!path&&HSH(x,z)<.36)continue;
  for(let j=0;j<(edge?20:path?12:7);j++){
@@ -774,7 +780,7 @@ function createLook(){
  let tone=sat(Math.floor((h-3)*1.46+HSH(x,j)*1.8),0,4);
  place25(card,leafSpray,x*U+r*size*Math.sin(a),y+size*h,z*U+r*size*Math.cos(a),s*1.7,s,1,a,-.55-.69*HSH(j,x),.38*Math.sin(a*3),palette[tone]);
  }}
- for(let j=0;j<95;j++){let a=j*2.4,r=2.2+HSH(j,8)*2;
+ if(!pilot)for(let j=0;j<95;j++){let a=j*2.4,r=2.2+HSH(j,8)*2;
  place25(card,leafSpray,willow.x*U+r*Math.sin(a),top(willow.x,willow.z)+6.2+.65*Math.sin(a*4)-.36*r,willow.z*U+r*Math.cos(a),2.1,1.48,1,a,-.6,.15*Math.sin(j),[0xffafbf,0xe97c99,0xf5a1b7][j%3])}
  const shoreStone=new T.IcosahedronGeometry(1,0),moss=new T.MeshStandardMaterial({roughness:.96});
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
@@ -885,9 +891,9 @@ function createLook(){
   if(drop)for(let j=0;j<3;j++)
    sprig(frond,lace,x+.23*Math.sin(j*2),y+.21,z+.28*Math.cos(j*2),.96,drop*(.76+.26*HSH(j,x)),.43,j*2+x,3.05,.12*Math.sin(z+j),c)
  }
- for(const [x,z,size] of [...pointTree,[57,58,1.55]])for(let i=0;i<12;i++){
+ for(const [x,z,size] of [...pointTree,...(pilot?[]:[[57,58,1.55]])])for(let i=0;i<12;i++){
   const a=i*2.4+x,r=(.53+HSH(i,z)*1.12)*size,u=x+r*Math.sin(a)/U,v=z+r*Math.cos(a)/U;
-  if(!inside(u,v)||wet(u,v)||road(u,v)||Math.abs(top(u,v)-top(x,z))>.3)continue;
+  if(!include(u,v)||!inside(u,v)||wet(u,v)||road(u,v)||Math.abs(top(u,v)-top(x,z))>.3)continue;
   const h=(.38+.53*HSH(x,i+.12))*size;
   for(let j=0;j<8;j++)sprig(frond,fern,u*U,top(u,v)-.04,v*U,h*.58,h*(.63+.42*HSH(j,z)),h,a+j*2.4,.09+j*.142,.13*Math.sin(j),[0x90ba49,0x457a42,0x639e4b,0xb4cd55][j%4]);
   if(i%3===0)for(let j=0;j<5;j++)sprig(spray,fan,u*U+.25*Math.sin(j*2),top(u,v)+h*.4,v*U+.23*Math.cos(j*2),h*.87,h*.86,h,j*2,-.68,0,0x588543)
@@ -899,7 +905,7 @@ function createLook(){
  }
  // Ground cover follows the JO04 masks; small details are batched by terrain cell.
  // Keep the original matrices for an exact, reversible comparison.
- const highCanopy=createHighCanopy(T,U,twig,{pointTree,willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan});
+ const highCanopy=createHighCanopy(T,U,twig,{pointTree,willow:pilot?null:willow,top,HSH,forest,swaps,shapes,fern,forestBins,fork,sprig,spray,fan});
  const undergrowth=new T.Group();additions.add(undergrowth);
  const dryBuds=scene.children.filter(o=>o.userData.dryBud);function floorLook(f){for(const [mesh,newPass] of dryMeshes)mesh.visible=f===newPass;oldBloom.visible=!f;for(const o of dryBuds)o.visible=!f;underGrowthMix.value=Number(f);undergrowth.visible=f}
  function meadowTexture(kind){
@@ -955,7 +961,7 @@ function createLook(){
  const meadow=new T.PlaneGeometry(1,1,1,2).translate(0,.5,0);
  forestBins.clear();
  function clearSoil(x,z){
-  if(!inside(x,z)||wet(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))return false;
+  if(!include(x,z)||!inside(x,z)||wet(x,z)||has(x,z,'Structures')||cliff(m.Obstacles[ix(x,z)]))return false;
   const t=m.Paths[ix(x,z)];
   return !(t>=2369&&t<=2374)&&!m.bridges.some(([a,b,w,h])=>x>a-.12&&x<a+w+.12&&z>b-.12&&z<b+h+.12)
  }
@@ -989,7 +995,7 @@ function createLook(){
    for(let p=0;p<2;p++)sprig(meadow,tufts[kind],X,y-.029,Z,.36+.46*patch,h*(1-p*.17),1,a+p*1.57,-.1,.09*Math.cos(k),0xffffff)
   }
  }
- for(const [x,z,size,pink] of [...pointTree,[57,58,1.8,true]]){
+ for(const [x,z,size,pink] of [...pointTree,...(pilot?[]:[[57,58,1.8,true]])]){
   for(let i=0;i<(pink?265:46);i++){
    const a=HSH(x+i,z)*6.283,r=(.56+HSH(z+i,x+.6)*2.85)*size;
    const u=x+(r*Math.cos(a)+.21*r)/U,v=z+r*Math.sin(a)/U;

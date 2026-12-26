@@ -25,3 +25,8 @@ JO05 comparison: half-tile samples of free/valid/top/placPass and the route grap
 - `validate-preview.cjs`: browser regression smoke test of the actual standalone HTML: switch to JO04, hold W+Shift, verify the minimap marker moves, check jump input and page errors. Requires Playwright/Chromium.
 
 JO05 fixed-viewport comparison: free/valid/top/placPass hash unchanged (-141521117), 1821 walkable tiles, 6076 links, 166 walls. JO04 free/valid/top/jumpSurface and map are identical to the preceding source.
+
+## JO05 controlled graphical pilot (v3)
+A/B test, not a city-wide redesign. The canonical JO04 `buildRice` accepts an optional parcel context: dry/free/road masks, height, tree anchors and a lodge footprint. The default JO04 data and calculations are retained. The JO05 adapter invokes the same terrain/vegetation generator and `buildTerraceLodge` on a small parcel, with the original JO04 morning atmosphere while nearby; V or the comparison buttons restore the V2 appearance. Navigation, actors, collisions and map layout remain JO05's responsibility. The new scene is initially positioned beside the pilot house. Cliffs and other buildings are still V2. The standalone builder embeds both canonical source modules in separate lexical scopes.
+
+Chromium smoke test: identical JO05 graph/hash as V2; W input moved the protagonist in both JO05 and JO04 and positions remained valid; no page/console errors. JO04 dense height and collision comparison passed. A/B screenshots at the same camera pose were inspected. Do not extend or change the shared style until the pilot is visually approved.
