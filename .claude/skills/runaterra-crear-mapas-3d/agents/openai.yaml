@@ -1,0 +1,14 @@
+interface:
+  display_name: Runaterra · Mapas 3D
+  short_description: Crear mapas 3D con recursos reutilizables
+  default_prompt: Usa $runaterra-crear-mapas-3d para mejorar un mapa reutilizando
+    la referencia de Navori.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

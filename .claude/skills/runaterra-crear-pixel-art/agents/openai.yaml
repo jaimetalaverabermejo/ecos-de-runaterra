@@ -1,0 +1,14 @@
+interface:
+  display_name: Runaterra · Crear pixel art
+  short_description: Reconstruye campeones con detalle nuevo y exporta packs
+  default_prompt: Usa $runaterra-crear-pixel-art con esta referencia para crear el
+    pack nuevo del campeón, sin upscale, y entregar PNG, manifest y ZIP.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
