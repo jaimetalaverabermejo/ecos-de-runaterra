@@ -1,0 +1,14 @@
+interface:
+  display_name: 'Runaterra: crear y corregir mapas'
+  short_description: Mapas Tiled con el estilo validado de Jaime
+  default_prompt: Usa $runaterra-crear-mapas para crear o corregir los mapas de Ecos
+    de Runaterra siguiendo las referencias de Jaime.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

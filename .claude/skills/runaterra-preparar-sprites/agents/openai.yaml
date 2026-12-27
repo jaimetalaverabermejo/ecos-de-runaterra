@@ -1,0 +1,14 @@
+interface:
+  display_name: Runaterra · Preparar sprites
+  short_description: Exporta sprites v2, formas, PNG, manifest y ZIP
+  default_prompt: Usa $runaterra-preparar-sprites para separar este pack en overworld,
+    portrait y batalla con el nuevo estándar, manifest y ZIP del juego.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
