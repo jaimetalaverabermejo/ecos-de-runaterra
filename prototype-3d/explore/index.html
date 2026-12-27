@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecos de Runaterra · Bandle y Jonia</title>
+<style>
+html,body{height:100%;margin:0;background:#252e33;color:#f5f2e8;font:16px system-ui}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#252e33;pointer-events:none}
+#loading[hidden]{display:none}
+</style>
+<body>
+<p id="loading" role="status">Cargando el mapa…</p>
+<script>
+const bundled = null; // Bundle payload
+const scenes={bandle:'bandle-grey',main:'ionia-grey',forest:'vastaya-grey',outer:'ionia-outer-grey'};
+const destinations={clearing:'bandle',summit:'bandle',koeshin:'main',wehle:'main',forest:'forest',14:'outer',16:'outer',21:'outer'};
+const ports=[
+  ['wehle','Weh’le'],['forest','Desembarco del Bosque'],['14','Costa de Fae’lor'],
+  ['16','Poblado de las Órdenes'],['21','Islote del Reencuentro']
+];
+const assets=new Map();
+const hero=bundled?Uint8Array.from(atob(bundled.hero),c=>c.charCodeAt(0)).buffer:null;
+let frame;
+const bridge={ports,arrival:null,hero,travel};
+window.runaterraExploration=bridge;
+const loading=document.getElementById('loading');
+
+function embeddedHTML(scene) {
+  const {html,modules,heroGlobal,entry}=bundled.scenes[scene];
+  const imports={};
+  for(const [name,source] of Object.entries({...bundled.vendor,...modules})){
+    if(!assets.has(name))assets.set(name,URL.createObjectURL(new Blob([source],{type:'text/javascript'})));
+    imports[name]=assets.get(name);
+  }
+  return html.replace(/<script type="importmap">.*?<\/script>/s,
+    () => '<script type="importmap">'+JSON.stringify({imports})+'<\/script>')
+    .replace('<script type="module" src="./game.mjs"><\/script>',
+    () => '<script>globalThis.'+heroGlobal+'=parent.runaterraExploration.hero;<\/script>'+
+          '<script type="module">import '+JSON.stringify(entry)+';<\/script>');
+}
+function travel(destination,resume=false) {
+  if(!Object.hasOwn(destinations,destination))return;
+  const scene=destinations[destination];
+  bridge.arrival=resume?null:destination;
+  try {localStorage.setItem('ecos-explore-destination',destination);} catch {}
+  const next=document.createElement('iframe');
+  next.title='Ecos de Runaterra';
+  loading.hidden=false;
+  next.addEventListener('load',()=>{
+    if(next!==frame)return;
+    loading.hidden=true;
+    next.contentWindow.focus();
+  },{once:true});
+  if(bundled)next.srcdoc=embeddedHTML(scene);
+  else next.src='../'+scenes[scene]+'/index.html';
+  frame?.remove();
+  frame=next;
+  document.body.insertBefore(frame,loading);
+}
+let saved;
+try {saved=localStorage.getItem('ecos-explore-destination');}catch {}
+if(saved&&Object.hasOwn(destinations,saved))travel(saved,true);
+else travel('clearing');
+</script>
+</body>
+</html>
