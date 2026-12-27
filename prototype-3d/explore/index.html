@@ -36,7 +36,7 @@ function embeddedHTML(scene) {
   return html.replace(/<script type="importmap">.*?<\/script>/s,
     () => '<script type="importmap">'+JSON.stringify({imports})+'<\/script>')
     .replace('<script type="module" src="./game.mjs"><\/script>',
-    () => '<script>globalThis.'+heroGlobal+'=parent.runaterraExploration.hero;<\/script>'+
+    () => '<script>globalThis.'+heroGlobal+'=new Uint8Array(parent.runaterraExploration.hero).slice().buffer;<\/script>'+
           '<script type="module">import '+JSON.stringify(entry)+';<\/script>');
 }
 function travel(destination,resume=false) {
