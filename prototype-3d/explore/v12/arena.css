@@ -1,0 +1,35 @@
+
+#rpg-menu.battle-mode .body{grid-template-columns:1fr;gap:0}
+#rpg-menu.battle-mode .nav{display:none}
+#rpg-menu.battle-mode main{padding:9px 0;overflow:auto}
+#rpg-menu.battle-mode .footer .actions button:not(:nth-child(2)){display:none}
+#rpg-menu .arena{height:100%;min-height:470px;display:grid;grid-template-rows:auto minmax(210px,1fr) auto;gap:12px}
+#rpg-menu .arena-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#rpg-menu .arena-mode{display:flex;gap:5px}
+#rpg-menu .arena-mode button.selected{border-color:#d3b479;color:#ffe5a9;background:#d3b47920}
+#rpg-menu .arena-turn{font:20px Georgia;color:#f4dfb6}.arena-turn span{color:#779aa9}
+#rpg-menu .arena-stage{position:relative;min-height:220px;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#355d6480,transparent 70%)}
+#rpg-menu .arena-stage iframe{border:0;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rpg-menu .arena-side{position:absolute;top:10px;width:clamp(125px,21%,235px);display:grid;gap:10px;pointer-events:none}
+#rpg-menu .arena-side.left{left:10px}.arena-side.right{right:10px}
+#rpg-menu .arena-hp{padding:9px 12px;background:linear-gradient(90deg,#0b2035dc,#0b203550);border-left:2px solid #78bfc0;border-bottom:1px solid #b8d7ce2b}
+#rpg-menu .arena-side.right .arena-hp{border-left:2px solid #c47c75;background:linear-gradient(90deg,#0b203550,#0b2035dc)}
+#rpg-menu .arena-hp.current{border-left-color:#e4c47f;box-shadow:0 0 15px #e4c47f20}
+#rpg-menu .arena-hp>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;align-items:baseline}
+#rpg-menu .arena-hp strong{font:19px Georgia;color:#f5e1b5}#rpg-menu .arena-hp span{font-size:10px;color:#b1c8cc}
+#rpg-menu .arena-health{height:6px;border-radius:4px;background:#05121c;margin:7px 0;overflow:hidden}
+#rpg-menu .arena-health i{display:block;height:100%;background:#79c8aa;transition:width .35s ease}
+#rpg-menu .arena-side.right .arena-health i{background:#d58d87}
+#rpg-menu .arena-log{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:30px 8px 7px;background:linear-gradient(transparent,#071827d9);font-size:12px;color:#9eb6c4;pointer-events:none}
+#rpg-menu .arena-log .fresh{font:17px Georgia;color:#f2dfb6;margin-bottom:4px}
+#rpg-menu .arena-control{padding:10px 0 2px;border-top:1px solid var(--line)}
+#rpg-menu .arena-prompt{text-align:center;color:#b6cbd3;margin-bottom:9px}.arena-prompt strong{color:#f5d894}
+#rpg-menu .arena-skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#rpg-menu .arena-skills button{display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:9px;min-height:58px;background:linear-gradient(130deg,#173b53a8,#112b4066);border:1px solid #cba66a50}
+#rpg-menu .arena-skills b{grid-row:span 2;font:20px Georgia;color:#e5c27b;border-right:1px solid var(--line)}
+#rpg-menu .arena-skills strong{font-size:13px;font-weight:600}.arena-skills small{font-size:11px}
+#rpg-menu .arena-actions,.arena-targets{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+#rpg-menu .arena-actions button{background:#10304a70;padding:7px 13px;border-bottom:1px solid #cba66a32}
+#rpg-menu .arena-targets button{border:1px solid var(--line);min-width:105px;text-align:center;}
+#rpg-menu .arena-result{font:26px Georgia;text-align:center;min-height:100px;display:grid;place-content:center;color:#f1d8a4}
+@media(max-width:700px){#rpg-menu .arena-skills{grid-template-columns:repeat(2,minmax(0,1fr))}#rpg-menu .arena-hp{padding:6px}#rpg-menu .arena-hp strong{font-size:14px}#rpg-menu .arena-turn{font-size:14px}}

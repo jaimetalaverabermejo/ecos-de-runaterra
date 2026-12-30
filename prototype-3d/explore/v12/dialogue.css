@@ -1,0 +1,8 @@
+
+#panel{backdrop-filter:none!important;background:linear-gradient(180deg,rgba(5,16,30,0) 0%,rgba(5,16,30,.16) 12%,rgba(6,20,35,.48) 31%,rgba(6,20,35,.76) 56%,rgba(5,16,30,.94) 100%)!important}
+#panel::backdrop{background:linear-gradient(180deg,transparent 45%,rgba(5,16,30,.05) 62%,rgba(5,16,30,.25) 100%)!important;backdrop-filter:none!important}
+#panel #heading,#panel #copy{margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+#panel #choices{margin-inline:auto!important;justify-content:center!important;text-align:center}
+#panel #choices:has(button:only-child){justify-content:flex-end!important}
+#panel #choices button:only-child{padding:3px 8px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:11px!important;opacity:.72;min-height:0!important}
+#panel #choices button:only-child:after{content:' ›';color:#dfc68a}
