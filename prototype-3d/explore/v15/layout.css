@@ -1,0 +1,14 @@
+
+#rpg-menu .eco-registry-info{justify-content:center;gap:12px;padding:4px 0}
+#rpg-menu .eco-registry-info .eco-bio{min-height:44px}
+#rpg-menu .eco-registry-info .eco-locations{padding-top:8px}
+#rpg-menu .eco-mini-map{width:min(100%,290px);aspect-ratio:1.75;isolation:isolate;border-color:#c3a36660;background:#102e47}
+#rpg-menu .eco-mini-map img{filter:saturate(.58) brightness(.77) contrast(1.05);opacity:.84}
+#rpg-menu .eco-map-area{position:absolute;width:18%;aspect-ratio:1;border:1px solid #ffe1a0;box-shadow:0 0 15px #e6bb607d,inset 0 0 12px #f4cb625e;background:#f4c96845;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#rpg-menu .eco-map-area::after{content:'◇';position:absolute;inset:0;display:grid;place-items:center;color:#fff4c9;font:16px Georgia;text-shadow:0 1px 5px #000}
+#rpg-menu .eco-location-list{max-height:56px;gap:2px;margin-top:5px}
+#rpg-menu .eco-map-tabs{max-height:54px;overflow:auto;gap:3px;margin:4px 0}
+#rpg-menu .eco-map-tabs button{font-size:10px;padding:3px 6px}
+@media(min-width:1000px) and (max-height:850px){#rpg-menu .eco-registry-info{gap:7px}#rpg-menu .eco-mini-map{width:min(100%,224px)}#rpg-menu .eco-locations>small{font-size:10px}#rpg-menu .eco-registry-info .eco-bio{min-height:35px}}
+
+@media(min-width:1000px) and (max-height:760px){#rpg-menu .eco-registry-info{gap:4px;padding-top:1px;padding-bottom:1px}#rpg-menu .eco-mini-map{width:min(100%,185px)}#rpg-menu .eco-registry-info h4{font-size:15px;margin-bottom:3px}#rpg-menu .eco-registry-info .eco-bio{min-height:28px;padding-top:5px}#rpg-menu .eco-locations{padding-top:4px}#rpg-menu .eco-location-list{max-height:38px;font-size:11px}#rpg-menu .eco-map-tabs{max-height:40px}}
