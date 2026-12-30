@@ -1,0 +1,51 @@
+
+#rpg-menu .eco-page{display:flex;flex-direction:column;overflow:auto;padding-right:2px}
+#rpg-menu .eco-page .section-head{flex:none}
+#rpg-menu .eco-page>.tabs{margin:0 0 7px;flex:none}
+#rpg-menu .eco-layout{display:grid;grid-template-columns:minmax(145px,.77fr) minmax(0,1.95fr);gap:clamp(12px,1.8vw,28px);flex:1;min-height:0}
+#rpg-menu .eco-list{min-width:0;min-height:0;overflow:auto;padding:2px 6px 5px 0}
+#rpg-menu .eco-list .cardlist button{min-height:52px;padding:8px;gap:8px}
+#rpg-menu .eco-profile{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(200px,1fr);gap:clamp(12px,1.7vw,23px);min-height:0;min-width:0}
+#rpg-menu .eco-figure{display:flex;align-items:stretch;min-height:0;min-width:0;position:relative}
+#rpg-menu .eco-figure .echo-stage{height:100%;width:100%;margin:0;min-height:260px;max-height:none;background:radial-gradient(ellipse at 50% 68%,#387d9a51,transparent 65%),radial-gradient(ellipse at 50% 88%,#c9a0622e,transparent 35%)}
+#rpg-menu .eco-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px 4px 12px 0;gap:clamp(7px,1.3vh,12px)}
+#rpg-menu .eco-info h3{margin:0;font:clamp(21px,2.4vw,36px) Georgia;color:#ffe4ae}
+#rpg-menu .eco-region{margin-top:-6px}
+#rpg-menu .eco-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#rpg-menu .eco-stats .stat{padding:7px 8px;background:linear-gradient(100deg,#12365070,#14324917)}
+#rpg-menu .eco-stats .stat b{font-size:clamp(16px,2.2vh,23px);margin-top:3px}
+#rpg-menu .eco-exp{padding-top:7px;border-top:1px solid var(--line)}
+#rpg-menu .eco-exp .meter span{background:linear-gradient(90deg,#9d814b,#efd29a)}
+#rpg-menu .eco-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:6px}
+#rpg-menu .eco-slot{min-width:0;display:grid;place-items:center;gap:4px;padding:7px 2px;background:#10293e50;border:1px solid #d5b67858}
+#rpg-menu .eco-slot span{font:26px Georgia;color:#a38b62}
+#rpg-menu .eco-slot small{font-size:10px;overflow-wrap:anywhere}
+@media(min-width:1000px){#rpg-menu .eco-page{overflow:hidden}#rpg-menu .eco-page .section-head{margin-bottom:10px}}
+@media(max-width:1000px){#rpg-menu .eco-layout{grid-template-columns:minmax(110px,.65fr) minmax(0,1.8fr)}#rpg-menu .eco-profile{grid-template-columns:minmax(0,1fr) minmax(155px,1fr)}}
+@media(max-width:760px){#rpg-menu .eco-layout{grid-template-columns:1fr;flex:none}#rpg-menu .eco-list .cardlist{display:flex;overflow:auto}#rpg-menu .eco-list .cardlist button{min-width:115px}#rpg-menu .eco-profile{min-height:390px}#rpg-menu .eco-info{justify-content:flex-start}}
+#rpg-menu.battle-mode{background:linear-gradient(180deg,#071827d9 0%,#07182766 9%,transparent 23%,transparent 60%,#07182744 73%,#071827ec 100%)}
+#rpg-menu.battle-mode::backdrop{background:transparent;backdrop-filter:none}
+#rpg-menu.battle-mode .shell{max-width:none;padding:0 clamp(12px,2.4vw,42px);grid-template-rows:auto minmax(0,1fr)}
+#rpg-menu.battle-mode header{padding:9px 0 5px;border:0}
+#rpg-menu.battle-mode .brand strong{font-size:19px}
+#rpg-menu.battle-mode .mark{width:24px;height:24px}
+#rpg-menu.battle-mode .brand small{display:none}
+#rpg-menu.battle-mode .footer{display:none}
+#rpg-menu.battle-mode .arena{grid-template-rows:auto minmax(160px,1fr) auto;gap:4px}
+#rpg-menu.battle-mode .arena-stage{background:transparent;overflow:visible}
+#rpg-menu.battle-mode .arena-top{border:0;padding:0 0 4px}
+#rpg-menu.battle-mode .arena-turn{font-size:17px;text-shadow:0 1px 5px #000}
+#rpg-menu.battle-mode .arena-side{width:clamp(120px,17%,225px)}
+#rpg-menu.battle-mode .arena-side.left{top:auto;bottom:40px;left:0}
+#rpg-menu.battle-mode .arena-side.right{top:0;right:0}
+#rpg-menu.battle-mode .arena-hp{background:linear-gradient(90deg,#0b2035dc,#0b203550);text-shadow:0 1px 2px #000;padding:7px 10px}
+#rpg-menu.battle-mode .arena-log{background:none;bottom:0;padding:8px 0;text-shadow:0 2px 5px #000,0 1px 3px #000;left:22%;right:22%}
+#rpg-menu.battle-mode .arena-log .fresh{font-size:16px}
+#rpg-menu.battle-mode .arena-control{background:linear-gradient(180deg,#0a1c2a64,#0a1c2ad4);padding:10px 12px 8px;border-top:1px solid #cba66a50}
+#rpg-menu.battle-mode .arena-hp strong{font-size:17px}
+#rpg-menu.battle-mode .arena-skills button{min-height:53px}
+#rpg-menu.battle-mode .arena-actions button{background:#102d40ad}
+#rpg-menu.battle-mode .arena-stage .field-warning{position:absolute;inset:30% 20%;display:grid;place-items:center;text-align:center;background:#102638dc;color:#ffe0a2;padding:20px;pointer-events:none}
+#rpg-menu.battle-mode .field-warning[hidden]{display:none}
+
+body:has(#rpg-menu.battle-mode[open]) #rpg-toggle{display:none!important}

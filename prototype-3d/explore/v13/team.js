@@ -1,0 +1,15 @@
+
+function ecoProfile(c,registry=false){
+ if(!c)return panel(title('Ranura libre'),mk('p','','Aquí aparecerá la ficha al vincular un Eco.'));
+ const d=window.runaterraCombatData?.find(v=>v.id===c.key),base=d?.stats?.base||{},stats=append(mk('div','eco-stats'),stat('Ataque',base.ataque??c.attack),stat('Poder',base.poder??'—'),stat('Defensa',base.defensa??c.defense),stat('Resistencia',base.resistencia??'—'),stat('Velocidad',base.velocidad??c.speed),stat('Maestría','I'));
+ const form=append(mk('div','eco-info'),title(c.name),mk('small','eco-region',c.region+' · '+c.role),append(mk('div','eco-vital'),row('Vida',Math.round((base.vida??100)*c.hp/100)+' / '+(base.vida??100)),bar(c.hp)),stats,append(mk('div','eco-exp'),row('Experiencia','20 / 100 EXP'),bar(20)),append(mk('div','eco-gear'),mk('small','','Equipo'),append(mk('div','eco-slots'),...['Arma','Armadura','Accesorio'].map(s=>append(mk('div','eco-slot'),mk('span','','◇'),mk('small','',s))))));
+ const model=append(mk('div','eco-figure'),echoView(c));
+ return append(mk('div','eco-profile'),model,form);
+}
+function renderTeam(){content.classList.add('eco-page');content.append(head('Equipo','Ecos activos · '+data.party.length+' / 5'));
+ const list=mk('div','cardlist');for(let i=0;i<5;i++){const c=byKey.get(data.party[i]);list.append(itemButton('',c?'✧':'＋',c?.name||'Ranura libre',c?c.region+' · '+c.role:'Sin Eco asignado',()=>{if(orderMode&&c){if(chosen<0)chosen=i;else{[data.party[chosen],data.party[i]]=[data.party[i],data.party[chosen]];team=i;chosen=-1;store()}}else{team=i;teamTab='Ficha'}render()},team===i||chosen===i))}
+ const actions=append(mk('div','tabs'),button(orderMode?'Terminar':'Ordenar',()=>{orderMode=!orderMode;chosen=-1;render()},orderMode?'active':''),button('Reserva',()=>{teamTab=teamTab==='Reserva'?'Ficha':'Reserva';render()},teamTab==='Reserva'?'active':''));
+ const c=byKey.get(data.party[team]),detail=teamTab==='Reserva'?panel(title('Reserva de ecos'),mk('p','','Sin ecos en reserva. La gestión real se habilitará con los santuarios.'),button('Volver a ficha',()=>{teamTab='Ficha';render()})):ecoProfile(c);
+ content.append(append(mk('div','eco-layout'),append(mk('div','eco-list'),list,actions),detail));}
+function renderRegistry(){content.classList.add('eco-page');content.append(head('Registro de ecos','Perfil y descubrimientos'),tabs(['Registro de ecos','Perfil'],profileTab,t=>{profileTab=t;render()}));if(profileTab==='Perfil'){content.append(panel(title('Viajero'),append(mk('div','statgrid'),stat('Región actual',region()),stat('Equipo',data.party.length+' / 5'),stat('Ecos vistos','5'),stat('Ecos vinculados','5'),stat('Runas','—'),stat('Oro','—'))));return}
+ const list=mk('div','cardlist'),names=champions.filter(c=>registryRegion==='Todas'||c.region===registryRegion);content.append(tabs(['Todas','Bandle','Jonia'],registryRegion,t=>{registryRegion=t;registryIndex=0;render()}));names.forEach((c,i)=>list.append(itemButton('','✧',c.name,'Vinculado · ejemplo',()=>{registryIndex=i;render()},registryIndex===i)));const c=names[registryIndex];content.append(append(mk('div','eco-layout'),append(mk('div','eco-list'),list),ecoProfile(c,true)));}
