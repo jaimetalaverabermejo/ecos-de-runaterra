@@ -1,0 +1,2225 @@
+{
+  "catalog": [
+    {
+      "id": "long-sword",
+      "name": "Espada larga",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+5 Ataque.",
+      "statBonuses": {
+        "attack": 5
+      }
+    },
+    {
+      "id": "cloth-armor",
+      "name": "Armadura de tela",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+5 Defensa.",
+      "statBonuses": {
+        "defense": 5
+      },
+      "basePrice": 300
+    },
+    {
+      "id": "glowing-mote",
+      "name": "Mota brillante",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+1 Velocidad · +3 Resistencia.",
+      "statBonuses": {
+        "speed": 1,
+        "resistance": 3
+      },
+      "basePrice": 250
+    },
+    {
+      "id": "null-magic-mantle",
+      "name": "Manto anulamagia",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+5 Resistencia.",
+      "statBonuses": {
+        "resistance": 5
+      },
+      "basePrice": 400
+    },
+    {
+      "id": "ruby-crystal",
+      "name": "Cristal de rubí",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+20 Vida.",
+      "statBonuses": {
+        "hp": 20
+      }
+    },
+    {
+      "id": "amplifying-tome",
+      "name": "Tomo amplificador",
+      "tier": "component",
+      "statBonuses": {
+        "power": 5
+      },
+      "description": "+5 Poder."
+    },
+    {
+      "id": "sapphire-crystal",
+      "name": "Cristal de zafiro",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+3 Poder · +1 Velocidad.",
+      "statBonuses": {
+        "power": 3,
+        "speed": 1
+      }
+    },
+    {
+      "id": "agility-cloak",
+      "name": "Capa de agilidad",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+3 Velocidad · +1 Ataque.",
+      "statBonuses": {
+        "speed": 3,
+        "attack": 1
+      }
+    },
+    {
+      "id": "dagger",
+      "name": "Daga",
+      "tier": "component",
+      "category": "equipment",
+      "description": "+3 Velocidad.",
+      "statBonuses": {
+        "speed": 3
+      }
+    },
+    {
+      "id": "minor-healing-potion",
+      "name": "Poción menor",
+      "tier": "component",
+      "category": "consumable",
+      "description": "Restaura 35 puntos de Vida a un Eco. Puede usarse en combate y desde la bolsa. No revive Ecos debilitados.",
+      "statBonuses": {},
+      "battleEffect": {
+        "type": "heal",
+        "amount": 35,
+        "consumes": true
+      },
+      "basePrice": 50
+    },
+    {
+      "id": "aegis-of-the-legion",
+      "name": "Égida de la Legión",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 9,
+        "resistance": 9
+      },
+      "description": "+9 Defensa · +9 Resistencia.",
+      "basePrice": 920
+    },
+    {
+      "id": "bamis-cinder",
+      "name": "Rescoldo de Bami",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "hp": 40,
+        "defense": 4
+      },
+      "description": "+40 Vida · +4 Defensa.",
+      "basePrice": 1020
+    },
+    {
+      "id": "bandle-glass-mirror",
+      "name": "Espejo de cristal de Bandle",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 8,
+        "speed": 4,
+        "resistance": 3
+      },
+      "description": "+8 Poder · +4 Velocidad · +3 Resistencia.",
+      "basePrice": 920
+    },
+    {
+      "id": "bf-sword",
+      "name": "Espadón",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 16
+      },
+      "description": "+16 Ataque.",
+      "basePrice": 1270
+    },
+    {
+      "id": "bramble-vest",
+      "name": "Chaleco de zarzas",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 12,
+        "resistance": 3
+      },
+      "description": "+12 Defensa · +3 Resistencia.",
+      "basePrice": 770
+    },
+    {
+      "id": "caulfields-warhammer",
+      "name": "Martillo de guerra de Caulfield",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 12,
+        "defense": 4
+      },
+      "description": "+12 Ataque · +4 Defensa.",
+      "basePrice": 920
+    },
+    {
+      "id": "chain-vest",
+      "name": "Chaleco de cadenas",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 15
+      },
+      "description": "+15 Defensa.",
+      "basePrice": 820
+    },
+    {
+      "id": "crystalline-bracer",
+      "name": "Brazalete cristalino",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+32 Vida · +5 Defensa.",
+      "statBonuses": {
+        "hp": 32,
+        "defense": 5
+      },
+      "iconParts": [
+        "ruby-crystal",
+        "glowing-mote"
+      ],
+      "basePrice": 850
+    },
+    {
+      "id": "fated-ashes",
+      "name": "Cenizas predestinadas",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 11,
+        "hp": 18
+      },
+      "description": "+11 Poder · +18 Vida.",
+      "basePrice": 870
+    },
+    {
+      "id": "fiendish-codex",
+      "name": "Códice diabólico",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 12,
+        "speed": 3
+      },
+      "description": "+12 Poder · +3 Velocidad.",
+      "basePrice": 920
+    },
+    {
+      "id": "forbidden-idol",
+      "name": "Ídolo prohibido",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 6,
+        "resistance": 6,
+        "speed": 2
+      },
+      "description": "+6 Poder · +6 Resistencia · +2 Velocidad.",
+      "basePrice": 770
+    },
+    {
+      "id": "giants-belt",
+      "name": "Cinturón de gigante",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+48 Vida.",
+      "statBonuses": {
+        "hp": 48
+      },
+      "basePrice": 1050
+    },
+    {
+      "id": "glacial-buckler",
+      "name": "Broquel glacial",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 11,
+        "power": 4
+      },
+      "description": "+11 Defensa · +4 Poder.",
+      "basePrice": 820
+    },
+    {
+      "id": "haunting-guise",
+      "name": "Disfraz encantado",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 9,
+        "hp": 28
+      },
+      "description": "+9 Poder · +28 Vida.",
+      "basePrice": 1020
+    },
+    {
+      "id": "hearthbound-axe",
+      "name": "Hacha hogareña",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 10,
+        "speed": 4
+      },
+      "description": "+10 Ataque · +4 Velocidad.",
+      "basePrice": 820
+    },
+    {
+      "id": "hextech-alternator",
+      "name": "Alternador hextech",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 13
+      },
+      "description": "+13 Poder.",
+      "basePrice": 870
+    },
+    {
+      "id": "kindlegem",
+      "name": "Gema avivadora",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "hp": 34,
+        "speed": 3
+      },
+      "description": "+34 Vida · +3 Velocidad.",
+      "basePrice": 870
+    },
+    {
+      "id": "last-whisper",
+      "name": "Últimas palabras",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 11,
+        "speed": 3
+      },
+      "description": "+11 Ataque · +3 Velocidad.",
+      "basePrice": 820
+    },
+    {
+      "id": "lost-chapter",
+      "name": "Capítulo perdido",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+15 Poder · +2 Velocidad.",
+      "statBonuses": {
+        "power": 15,
+        "speed": 2
+      },
+      "basePrice": 1200
+    },
+    {
+      "id": "needlessly-large-rod",
+      "name": "Vara innecesariamente grande",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 17
+      },
+      "description": "+17 Poder.",
+      "basePrice": 1420
+    },
+    {
+      "id": "negatron-cloak",
+      "name": "Capa negatrón",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "resistance": 13
+      },
+      "description": "+13 Resistencia.",
+      "basePrice": 1020
+    },
+    {
+      "id": "phage",
+      "name": "Bacteriófago",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+10 Ataque · +24 Vida.",
+      "statBonuses": {
+        "attack": 10,
+        "hp": 24
+      },
+      "basePrice": 1100
+    },
+    {
+      "id": "pickaxe",
+      "name": "Pico",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 13
+      },
+      "description": "+13 Ataque.",
+      "basePrice": 920
+    },
+    {
+      "id": "power-wand",
+      "name": "Varita explosiva",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+14 Poder.",
+      "statBonuses": {
+        "power": 14
+      },
+      "basePrice": 850
+    },
+    {
+      "id": "rectrix",
+      "name": "Réctrice",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 6,
+        "speed": 6
+      },
+      "description": "+6 Ataque · +6 Velocidad.",
+      "basePrice": 1170
+    },
+    {
+      "id": "recurve-bow",
+      "name": "Arco recurvado",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+5 Ataque · +6 Velocidad.",
+      "statBonuses": {
+        "attack": 5,
+        "speed": 6
+      },
+      "basePrice": 700
+    },
+    {
+      "id": "seekers-armguard",
+      "name": "Brazalete de la buscadora",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 10,
+        "defense": 8
+      },
+      "description": "+10 Poder · +8 Defensa.",
+      "basePrice": 920
+    },
+    {
+      "id": "serrated-dirk",
+      "name": "Daga dentada",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 13,
+        "speed": 2
+      },
+      "description": "+13 Ataque · +2 Velocidad.",
+      "basePrice": 920
+    },
+    {
+      "id": "sheen",
+      "name": "Brillo",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+5 Ataque · +8 Poder.",
+      "statBonuses": {
+        "attack": 5,
+        "power": 8
+      },
+      "iconParts": [
+        "sapphire-crystal",
+        "amplifying-tome"
+      ],
+      "basePrice": 950
+    },
+    {
+      "id": "spectres-cowl",
+      "name": "Capucha espectral",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+25 Vida · +10 Resistencia.",
+      "statBonuses": {
+        "hp": 25,
+        "resistance": 10
+      },
+      "iconParts": [
+        "null-magic-mantle",
+        "ruby-crystal"
+      ],
+      "basePrice": 1050
+    },
+    {
+      "id": "speed-core",
+      "name": "Fervor",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+4 Ataque · +7 Velocidad.",
+      "statBonuses": {
+        "attack": 4,
+        "speed": 7
+      },
+      "basePrice": 1200
+    },
+    {
+      "id": "vampiric-scepter",
+      "name": "Cetro vampírico",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 12,
+        "hp": 16
+      },
+      "description": "+12 Ataque · +16 Vida.",
+      "basePrice": 970
+    },
+    {
+      "id": "wardens-mail",
+      "name": "Chaleco de espinas",
+      "tier": "epic",
+      "category": "equipment",
+      "description": "+14 Defensa.",
+      "statBonuses": {
+        "defense": 14
+      },
+      "basePrice": 1000
+    },
+    {
+      "id": "winged-moonplate",
+      "name": "Armadura lunar alada",
+      "tier": "epic",
+      "category": "equipment",
+      "statBonuses": {
+        "hp": 30,
+        "speed": 4
+      },
+      "description": "+30 Vida · +4 Velocidad.",
+      "basePrice": 1220
+    },
+    {
+      "id": "black-cleaver",
+      "name": "Cuchilla negra",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 17,
+        "hp": 42,
+        "defense": 6
+      },
+      "description": "+17 Ataque · +42 Vida · +6 Defensa.",
+      "basePrice": 3290,
+      "legendaryPassive": "El daño físico de habilidad reduce 5% la Armadura durante 2 rondas. Hasta 3 cargas."
+    },
+    {
+      "id": "blade-of-the-ruined-king",
+      "name": "Hoja del Rey Arruinado",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 19,
+        "speed": 5,
+        "hp": 22
+      },
+      "description": "+19 Ataque · +5 Velocidad · +22 Vida.",
+      "basePrice": 2990,
+      "legendaryPassive": "El primer objetivo de cada habilidad física recibe 5% de sus PV actuales como daño adicional. Te curas parte de ese daño."
+    },
+    {
+      "id": "dead-mans-plate",
+      "name": "Coraza del muerto",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 17,
+        "hp": 38,
+        "speed": 5
+      },
+      "description": "+17 Defensa · +38 Vida · +5 Velocidad.",
+      "basePrice": 2440,
+      "legendaryPassive": "Una ronda sin daño directo carga un impacto cuerpo a cuerpo con 20% del Ataque."
+    },
+    {
+      "id": "echoes-of-helia",
+      "name": "Ecos de Helia",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 12,
+        "hp": 31,
+        "speed": 5
+      },
+      "description": "+12 Poder · +31 Vida · +5 Velocidad.",
+      "basePrice": 2190,
+      "legendaryPassive": "Las habilidades ofensivas que impactan generan hasta 2 fragmentos. Al curar o escudar a un aliado, conviértelos en curación y daño mágico."
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 19,
+        "defense": 9
+      },
+      "description": "+19 Ataque · +9 Defensa.",
+      "basePrice": 2240,
+      "legendaryPassive": "Dos habilidades distintas sobre el mismo rival en rondas consecutivas conceden un escudo de 12% de los PV máximos. Recarga de 3 rondas."
+    },
+    {
+      "id": "frozen-heart",
+      "name": "Corazón de hielo",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 25,
+        "resistance": 7
+      },
+      "description": "+25 Defensa · +7 Resistencia.",
+      "basePrice": 2220,
+      "legendaryPassive": "Los rivales activos pierden 6 Velocidad mientras estés en campo."
+    },
+    {
+      "id": "gargoyle-stoneplate",
+      "name": "Protector pétreo de gárgola",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 18,
+        "resistance": 18
+      },
+      "description": "+18 Defensa · +18 Resistencia.",
+      "basePrice": 1320,
+      "legendaryPassive": "Una vez por combate, la segunda habilidad ofensiva que te alcanza activa antes del daño un escudo de 25% de tus PV máximos."
+    },
+    {
+      "id": "guardian-angel",
+      "name": "Ángel de la guarda",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 14,
+        "defense": 16
+      },
+      "description": "+14 Ataque · +16 Defensa.",
+      "basePrice": 2490,
+      "legendaryPassive": "Una vez por combate, tras caer revives al inicio de la siguiente ronda con 30% de tus PV máximos."
+    },
+    {
+      "id": "immortal-shieldbow",
+      "name": "Arcoescudo inmortal",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 15,
+        "speed": 6
+      },
+      "description": "+15 Ataque · +6 Velocidad.",
+      "basePrice": 2570,
+      "legendaryPassive": "Una vez por combate, un golpe que te dejaría por debajo del 30% de PV activa un escudo de 15% de tus PV máximos. Da 10 puntos de probabilidad de crítico."
+    },
+    {
+      "id": "infinity-edge",
+      "name": "Filo infinito",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 25
+      },
+      "description": "+25 Ataque.",
+      "basePrice": 2590,
+      "legendaryPassive": "Las habilidades físicas compatibles ganan 15 puntos de probabilidad de crítico y tus críticos ganan 0,2 al multiplicador."
+    },
+    {
+      "id": "jaksho-the-protean",
+      "name": "Jak'Sho, el Proteico",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 15,
+        "resistance": 15,
+        "hp": 48
+      },
+      "description": "+15 Defensa · +15 Resistencia · +48 Vida.",
+      "basePrice": 3290,
+      "legendaryPassive": "Tras recibir daño directo en dos rondas distintas, ganas 8 Armadura y 8 Resistencia."
+    },
+    {
+      "id": "kaenic-rookern",
+      "name": "Rookern kaénico",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "resistance": 26,
+        "hp": 36
+      },
+      "description": "+26 Resistencia · +36 Vida.",
+      "basePrice": 2470,
+      "legendaryPassive": "Entras con un escudo mágico de 12% de tus PV máximos. Se recarga tras 2 rondas completas sin recibir daño mágico."
+    },
+    {
+      "id": "kraken-slayer",
+      "name": "Verdugo de krakens",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 20,
+        "speed": 8
+      },
+      "description": "+20 Ataque · +8 Velocidad.",
+      "basePrice": 3090,
+      "legendaryPassive": "Cada tercera habilidad ofensiva que impacta inflige daño físico adicional al primer objetivo alcanzado."
+    },
+    {
+      "id": "liandrys-torment",
+      "name": "Tormento de Liandry",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 19,
+        "hp": 42
+      },
+      "description": "+19 Poder · +42 Vida.",
+      "basePrice": 2290,
+      "legendaryPassive": "El daño mágico de habilidad quema 2% de los PV máximos del objetivo por ronda durante 2 rondas."
+    },
+    {
+      "id": "locket-of-the-iron-solari",
+      "name": "Medallón de los Solari de Hierro",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 14,
+        "resistance": 14,
+        "hp": 36
+      },
+      "description": "+14 Defensa · +14 Resistencia · +36 Vida.",
+      "basePrice": 1270,
+      "legendaryPassive": "Una vez por combate, si un Eco de tu lado cruza el 40% de PV y sobrevive, escudas al equipo activo."
+    },
+    {
+      "id": "malignance",
+      "name": "Malignidad",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 21,
+        "resistance": 8
+      },
+      "description": "+21 Poder · +8 Resistencia.",
+      "basePrice": 2450,
+      "legendaryPassive": "Tu R dañina deja una marca que inflige daño mágico y reduce Resistencia durante 2 rondas."
+    },
+    {
+      "id": "moonstone-renewer",
+      "name": "Renovación de piedra lunar",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 11,
+        "resistance": 10,
+        "hp": 36
+      },
+      "description": "+11 Poder · +10 Resistencia · +36 Vida.",
+      "basePrice": 2190,
+      "legendaryPassive": "Una cura o escudo de habilidad sobre un aliado rebota por 25% de su valor. En 1v1, tus curas y escudos propios ganan 10%."
+    },
+    {
+      "id": "nashors-tooth",
+      "name": "Diente de Nashor",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 17,
+        "attack": 7,
+        "speed": 6
+      },
+      "description": "+17 Poder · +7 Ataque · +6 Velocidad.",
+      "basePrice": 2870,
+      "legendaryPassive": "Q, W o E ofensiva de un objetivo añade daño mágico de 12% del Poder."
+    },
+    {
+      "id": "power-relic",
+      "name": "Eco de Luden",
+      "tier": "legendary",
+      "category": "equipment",
+      "description": "+24 Poder · +3 Velocidad.",
+      "statBonuses": {
+        "power": 24,
+        "speed": 3
+      },
+      "basePrice": 2500,
+      "legendaryPassive": "Al impactar con daño mágico, lanza un eco contra el objetivo y otro rival activo. Recarga de 3 rondas."
+    },
+    {
+      "id": "seryldas-grudge",
+      "name": "Rencor de Serylda",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 18,
+        "defense": 5,
+        "speed": 5
+      },
+      "description": "+18 Ataque · +5 Defensa · +5 Velocidad.",
+      "basePrice": 2140,
+      "legendaryPassive": "Tus habilidades físicas ignoran 15% de la Armadura y ralentizan a objetivos que queden por debajo del 50% de PV."
+    },
+    {
+      "id": "speed-legendary",
+      "name": "Filoveloz de Navori",
+      "tier": "legendary",
+      "category": "equipment",
+      "description": "+15 Ataque · +10 Velocidad.",
+      "statBonuses": {
+        "attack": 15,
+        "speed": 10
+      },
+      "basePrice": 2350,
+      "legendaryPassive": "Acertar Q, W o E ofensivas distintas en dos rondas consecutivas concede 6 Velocidad para la siguiente ronda."
+    },
+    {
+      "id": "spirit-visage",
+      "name": "Rostro espiritual",
+      "tier": "legendary",
+      "category": "equipment",
+      "description": "+22 Resistencia · +50 Vida.",
+      "statBonuses": {
+        "resistance": 22,
+        "hp": 50
+      },
+      "iconParts": [
+        "null-magic-mantle",
+        "giants-belt"
+      ],
+      "basePrice": 2550,
+      "legendaryPassive": "Las curas y escudos que recibes ganan 20% de potencia."
+    },
+    {
+      "id": "staff-of-flowing-water",
+      "name": "Bastón de aguas fluidas",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 17,
+        "resistance": 7,
+        "speed": 5
+      },
+      "description": "+17 Poder · +7 Resistencia · +5 Velocidad.",
+      "basePrice": 2090,
+      "legendaryPassive": "Al curar o escudar a otro Eco con una habilidad, ambos ganáis 8 Poder la siguiente ronda."
+    },
+    {
+      "id": "steraks-gage",
+      "name": "Calibrador de Sterak",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "hp": 48,
+        "attack": 12
+      },
+      "description": "+48 Vida · +12 Ataque.",
+      "basePrice": 2550,
+      "legendaryPassive": "Una vez por combate, un golpe que te dejaría por debajo del 30% de PV activa un escudo de 50% de tus PV extra por equipo."
+    },
+    {
+      "id": "sunfire-aegis",
+      "name": "Égida de fuego solar",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "defense": 19,
+        "hp": 55
+      },
+      "description": "+19 Defensa · +55 Vida.",
+      "basePrice": 2240,
+      "legendaryPassive": "Al final de la ronda, causa 2% de tus PV máximos a cada rival con el que intercambiaste daño directo."
+    },
+    {
+      "id": "thornmail",
+      "name": "Malla de espinas",
+      "tier": "legendary",
+      "category": "equipment",
+      "description": "+24 Defensa · +40 Vida.",
+      "statBonuses": {
+        "defense": 24,
+        "hp": 40
+      },
+      "iconParts": [
+        "wardens-mail",
+        "ruby-crystal"
+      ],
+      "basePrice": 2500,
+      "legendaryPassive": "Al recibir una habilidad cuerpo a cuerpo, devuelves daño y reduces 30% la curación que recibe el atacante durante 2 rondas."
+    },
+    {
+      "id": "trinity-force",
+      "name": "Fuerza de la Trinidad",
+      "tier": "legendary",
+      "category": "equipment",
+      "description": "+16 Ataque · +34 Vida · +5 Velocidad.",
+      "statBonuses": {
+        "attack": 16,
+        "hp": 34,
+        "speed": 5
+      },
+      "iconParts": [
+        "phage",
+        "speed-core"
+      ],
+      "basePrice": 3850,
+      "legendaryPassive": "Tras usar una habilidad defensiva o de apoyo, la siguiente habilidad física que impacte añade 25% del Ataque. La carga dura hasta el final de la ronda siguiente."
+    },
+    {
+      "id": "youmuus-ghostblade",
+      "name": "Filo fantasmal de Youmuu",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "attack": 17,
+        "speed": 9
+      },
+      "description": "+17 Ataque · +9 Velocidad.",
+      "basePrice": 2490,
+      "legendaryPassive": "En tu primera ronda en campo, ganas 12 Velocidad."
+    },
+    {
+      "id": "zhonyas-hourglass",
+      "name": "Reloj de arena de Zhonya",
+      "tier": "legendary",
+      "category": "equipment",
+      "statBonuses": {
+        "power": 16,
+        "defense": 16
+      },
+      "description": "+16 Poder · +16 Defensa.",
+      "basePrice": 2740,
+      "legendaryPassive": "Una vez por combate, bloquea un golpe letal y entra en estasis hasta el final de la ronda. Pierdes la acción pendiente."
+    },
+    {
+      "id": "echo-linker-hextech",
+      "name": "Vinculador de Ecos Hextech",
+      "tier": "epic",
+      "category": "key",
+      "description": "Artefacto permanente que estabiliza la resonancia de los Ecos. Su potencia puede mejorarse durante la aventura.",
+      "statBonuses": {},
+      "battleEffect": {
+        "type": "echo-link",
+        "consumes": false
+      }
+    },
+    {
+      "id": "root-chime",
+      "name": "Carillón de raíz",
+      "tier": "component",
+      "category": "key",
+      "description": "Carillón del santuario afinado con ayuda de Yunara. Su tono acompaña el sueño de Margarita para despertarla sin herirla. Se devuelve al abrir el paso.",
+      "statBonuses": {},
+      "basePrice": 0,
+      "sellPriceOverride": 0
+    },
+    {
+      "id": "spirit-world-rune",
+      "name": "Runa del Espíritu",
+      "tier": "legendary",
+      "category": "key",
+      "description": "Bajo tu custodia por acuerdo de Akali, Shen y Zed. Portarla no significa dominarla; su ubicación es un secreto.",
+      "statBonuses": {},
+      "basePrice": 0,
+      "sellPriceOverride": 0
+    },
+    {
+      "id": "travelers-brooch",
+      "name": "Broche de la viajera",
+      "tier": "component",
+      "category": "key",
+      "description": "Broche de cobre con una hoja grabada. Pertenece a la viajera del Refugio del mirador.",
+      "statBonuses": {},
+      "basePrice": 0
+    },
+    {
+      "id": "xayah-letter",
+      "name": "Carta sellada de Xayah",
+      "tier": "legendary",
+      "category": "key",
+      "description": "Aviso para Shen sobre barcos y exploradores junto a los santuarios jonios.",
+      "statBonuses": {},
+      "basePrice": 0,
+      "sellPriceOverride": 0
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe-lost-chapter",
+      "name": "Capítulo perdido",
+      "resultItemId": "lost-chapter",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 2
+        },
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": false,
+      "unlockHint": "Corki puede enseñarte esta receta durante su primera prueba de fabricación.",
+      "goldCost": 100
+    },
+    {
+      "id": "recipe-speed-core",
+      "name": "Fervor",
+      "resultItemId": "speed-core",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "agility-cloak",
+          "quantity": 1
+        },
+        {
+          "itemId": "dagger",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": false,
+      "goldCost": 350,
+      "unlockHint": "El anciano de la primera casa de Koeshin comparte este recetario al darte la bienvenida a Jonia."
+    },
+    {
+      "id": "recipe-wardens-mail",
+      "name": "Chaleco de espinas",
+      "resultItemId": "wardens-mail",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "cloth-armor",
+          "quantity": 2
+        }
+      ],
+      "goldCost": 400,
+      "unlockedByDefault": false,
+      "unlockHint": "Noxus. Habla con Armera de la leva y completa «La placa de la leva»."
+    },
+    {
+      "id": "recipe-phage",
+      "name": "Bacteriófago",
+      "resultItemId": "phage",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 350,
+      "unlockedByDefault": false,
+      "unlockHint": "Sett te entrega este plano al terminar la historia de la deuda de Lhradi."
+    },
+    {
+      "id": "recipe-power-wand",
+      "name": "Vara explosiva",
+      "resultItemId": "power-wand",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 2
+        }
+      ],
+      "goldCost": 50,
+      "unlockedByDefault": false,
+      "unlockHint": "Karma comparte esta fórmula al completar el memorial del Plácidum. No se vende en tienda."
+    },
+    {
+      "id": "recipe-power-relic",
+      "name": "Eco de Luden",
+      "resultItemId": "power-relic",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "lost-chapter",
+          "quantity": 1
+        },
+        {
+          "itemId": "power-wand",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": false,
+      "unlockHint": "Syndra comparte esta fórmula al resolver la historia de las esferas inquietas.",
+      "goldCost": 450
+    },
+    {
+      "id": "recipe-speed-legendary",
+      "name": "Filoveloz de Navori",
+      "resultItemId": "speed-legendary",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "speed-core",
+          "quantity": 1
+        },
+        {
+          "itemId": "recurve-bow",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": false,
+      "unlockHint": "Jonia. Xayah entrega el plano tras el duelo doble con Rakan en el Refugio Vastaya.",
+      "goldCost": 450,
+      "unlockFlag": "recipe:filoveloz-xayah"
+    },
+    {
+      "id": "recipe-recurve-bow",
+      "name": "Arco recurvado",
+      "resultItemId": "recurve-bow",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "dagger",
+          "quantity": 2
+        }
+      ],
+      "goldCost": 200,
+      "unlockedByDefault": false,
+      "unlockHint": "Ayuda a Jao y a los agricultores a revisar las acequias de los Arrozales."
+    },
+    {
+      "id": "recipe-sheen",
+      "name": "Brillo",
+      "resultItemId": "sheen",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        },
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 250,
+      "unlockedByDefault": false,
+      "unlockHint": "Investiga con Ara el objeto recuperado por Nao en el puerto de We’hle."
+    },
+    {
+      "id": "recipe-giants-belt",
+      "name": "Cinturón de gigante",
+      "resultItemId": "giants-belt",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 2
+        }
+      ],
+      "goldCost": 250,
+      "unlockedByDefault": false,
+      "unlockHint": "Noxus. Habla con Encargado del depósito y completa «El peso de los carros»."
+    },
+    {
+      "id": "recipe-spectres-cowl",
+      "name": "Capucha espectral",
+      "resultItemId": "spectres-cowl",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "null-magic-mantle",
+          "quantity": 1
+        },
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 250,
+      "unlockedByDefault": false,
+      "unlockHint": "Plano previsto para Islas de la Sombra. Pendiente de su campaña."
+    },
+    {
+      "id": "recipe-crystalline-bracer",
+      "name": "Brazalete cristalino",
+      "resultItemId": "crystalline-bracer",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        },
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 200,
+      "unlockedByDefault": false,
+      "unlockHint": "Plano previsto para Piltover. Pendiente de su campaña."
+    },
+    {
+      "id": "recipe-trinity-force",
+      "name": "Fuerza de la Trinidad",
+      "resultItemId": "trinity-force",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "phage",
+          "quantity": 1
+        },
+        {
+          "itemId": "sheen",
+          "quantity": 1
+        },
+        {
+          "itemId": "speed-core",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 600,
+      "unlockedByDefault": false,
+      "unlockHint": "Irelia comparte el plano tras la defensa de Navori."
+    },
+    {
+      "id": "recipe-thornmail",
+      "name": "Malla de espinas",
+      "resultItemId": "thornmail",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "wardens-mail",
+          "quantity": 1
+        },
+        {
+          "itemId": "giants-belt",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 450,
+      "unlockedByDefault": false,
+      "unlockHint": "Plano previsto para Zaun. Pendiente de su campaña."
+    },
+    {
+      "id": "recipe-spirit-visage",
+      "name": "Rostro espiritual",
+      "resultItemId": "spirit-visage",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "spectres-cowl",
+          "quantity": 1
+        },
+        {
+          "itemId": "giants-belt",
+          "quantity": 1
+        }
+      ],
+      "goldCost": 450,
+      "unlockedByDefault": false,
+      "unlockHint": "Plano previsto para Islas de la Sombra. Pendiente de su campaña."
+    },
+    {
+      "id": "recipe-hextech-alternator",
+      "name": "Alternador hextech",
+      "resultItemId": "hextech-alternator",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Piltover. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-winged-moonplate",
+      "name": "Armadura lunar alada",
+      "resultItemId": "winged-moonplate",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        },
+        {
+          "itemId": "agility-cloak",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Targon. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-seekers-armguard",
+      "name": "Brazalete de la buscadora",
+      "resultItemId": "seekers-armguard",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "cloth-armor",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Piltover. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-glacial-buckler",
+      "name": "Broquel glacial",
+      "resultItemId": "glacial-buckler",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "cloth-armor",
+          "quantity": 1
+        },
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Freljord. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-negatron-cloak",
+      "name": "Capa negatrón",
+      "resultItemId": "negatron-cloak",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "null-magic-mantle",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Ixtal. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-fated-ashes",
+      "name": "Cenizas predestinadas",
+      "resultItemId": "fated-ashes",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Ixtal. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-vampiric-scepter",
+      "name": "Cetro vampírico",
+      "resultItemId": "vampiric-scepter",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Vladimir y completa «El precio de una gota».",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-chain-vest",
+      "name": "Chaleco de cadenas",
+      "resultItemId": "chain-vest",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "cloth-armor",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-bramble-vest",
+      "name": "Chaleco de zarzas",
+      "resultItemId": "bramble-vest",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "cloth-armor",
+          "quantity": 1
+        },
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Zaun. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-fiendish-codex",
+      "name": "Códice diabólico",
+      "resultItemId": "fiendish-codex",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Piltover. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-serrated-dirk",
+      "name": "Daga dentada",
+      "resultItemId": "serrated-dirk",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Talon y completa «El correo abierto».",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-haunting-guise",
+      "name": "Disfraz encantado",
+      "resultItemId": "haunting-guise",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Zaun. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-aegis-of-the-legion",
+      "name": "Égida de la Legión",
+      "resultItemId": "aegis-of-the-legion",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "cloth-armor",
+          "quantity": 1
+        },
+        {
+          "itemId": "null-magic-mantle",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-bf-sword",
+      "name": "Espadón",
+      "resultItemId": "bf-sword",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 3
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-bandle-glass-mirror",
+      "name": "Espejo de cristal de Bandle",
+      "resultItemId": "bandle-glass-mirror",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 1
+        },
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Bandle. Habla con el aprendiz del hangar tras la primera invención de Corki.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-kindlegem",
+      "name": "Gema avivadora",
+      "resultItemId": "kindlegem",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 1
+        },
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Forjador de Basilich y completa «La piedra que guarda el calor».",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-hearthbound-axe",
+      "name": "Hacha hogareña",
+      "resultItemId": "hearthbound-axe",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "dagger",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Freljord. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-forbidden-idol",
+      "name": "Ídolo prohibido",
+      "resultItemId": "forbidden-idol",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "glowing-mote",
+          "quantity": 1
+        },
+        {
+          "itemId": "sapphire-crystal",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Shurima. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-caulfields-warhammer",
+      "name": "Martillo de guerra de Caulfield",
+      "resultItemId": "caulfields-warhammer",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-pickaxe",
+      "name": "Pico",
+      "resultItemId": "pickaxe",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Capataz de Ironspike y completa «La veta cerrada».",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-rectrix",
+      "name": "Réctrice",
+      "resultItemId": "rectrix",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "agility-cloak",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Ixtal. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-bamis-cinder",
+      "name": "Rescoldo de Bami",
+      "resultItemId": "bamis-cinder",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "ruby-crystal",
+          "quantity": 2
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Shurima. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-last-whisper",
+      "name": "Últimas palabras",
+      "resultItemId": "last-whisper",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "long-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "dagger",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Freljord. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-needlessly-large-rod",
+      "name": "Vara innecesariamente grande",
+      "resultItemId": "needlessly-large-rod",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "amplifying-tome",
+          "quantity": 3
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Shurima. Pendiente de su campaña.",
+      "goldCost": 220
+    },
+    {
+      "id": "recipe-blade-of-the-ruined-king",
+      "name": "Hoja del Rey Arruinado",
+      "resultItemId": "blade-of-the-ruined-king",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "vampiric-scepter",
+          "quantity": 1
+        },
+        {
+          "itemId": "recurve-bow",
+          "quantity": 1
+        },
+        {
+          "itemId": "pickaxe",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Islas de la Sombra. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-kraken-slayer",
+      "name": "Verdugo de krakens",
+      "resultItemId": "kraken-slayer",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "rectrix",
+          "quantity": 1
+        },
+        {
+          "itemId": "hearthbound-axe",
+          "quantity": 1
+        },
+        {
+          "itemId": "recurve-bow",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Aguas Estancadas. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-black-cleaver",
+      "name": "Cuchilla negra",
+      "resultItemId": "black-cleaver",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "phage",
+          "quantity": 1
+        },
+        {
+          "itemId": "kindlegem",
+          "quantity": 1
+        },
+        {
+          "itemId": "pickaxe",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Oficial de la leva y completa «Hierro para quienes volvieron».",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-infinity-edge",
+      "name": "Filo infinito",
+      "resultItemId": "infinity-edge",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "bf-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "pickaxe",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Shurima. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-eclipse",
+      "name": "Eclipse",
+      "resultItemId": "eclipse",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "caulfields-warhammer",
+          "quantity": 1
+        },
+        {
+          "itemId": "pickaxe",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Targon. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-seryldas-grudge",
+      "name": "Rencor de Serylda",
+      "resultItemId": "seryldas-grudge",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "caulfields-warhammer",
+          "quantity": 1
+        },
+        {
+          "itemId": "last-whisper",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Freljord. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-youmuus-ghostblade",
+      "name": "Filo fantasmal de Youmuu",
+      "resultItemId": "youmuus-ghostblade",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "serrated-dirk",
+          "quantity": 1
+        },
+        {
+          "itemId": "rectrix",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Jonia. Supera la prueba de Zed en el Barranco de la Sombra. Réctrice se obtiene en Ixtal.",
+      "goldCost": 400,
+      "unlockFlag": "recipe:youmuu-zed",
+      "craftHint": "Daga dentada en Noxus. Réctrice en Ixtal."
+    },
+    {
+      "id": "recipe-liandrys-torment",
+      "name": "Tormento de Liandry",
+      "resultItemId": "liandrys-torment",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "haunting-guise",
+          "quantity": 1
+        },
+        {
+          "itemId": "fated-ashes",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Ixtal. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-malignance",
+      "name": "Malignidad",
+      "resultItemId": "malignance",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "lost-chapter",
+          "quantity": 1
+        },
+        {
+          "itemId": "power-wand",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Islas de la Sombra. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-nashors-tooth",
+      "name": "Diente de Nashor",
+      "resultItemId": "nashors-tooth",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "recurve-bow",
+          "quantity": 1
+        },
+        {
+          "itemId": "power-wand",
+          "quantity": 1
+        },
+        {
+          "itemId": "fiendish-codex",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Vacío. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-zhonyas-hourglass",
+      "name": "Reloj de arena de Zhonya",
+      "resultItemId": "zhonyas-hourglass",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "needlessly-large-rod",
+          "quantity": 1
+        },
+        {
+          "itemId": "seekers-armguard",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Shurima. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-gargoyle-stoneplate",
+      "name": "Protector pétreo de gárgola",
+      "resultItemId": "gargoyle-stoneplate",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "aegis-of-the-legion",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-sunfire-aegis",
+      "name": "Égida de fuego solar",
+      "resultItemId": "sunfire-aegis",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "bamis-cinder",
+          "quantity": 1
+        },
+        {
+          "itemId": "chain-vest",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Targon. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-kaenic-rookern",
+      "name": "Rookern kaénico",
+      "resultItemId": "kaenic-rookern",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "spectres-cowl",
+          "quantity": 1
+        },
+        {
+          "itemId": "negatron-cloak",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Vacío. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-frozen-heart",
+      "name": "Corazón de hielo",
+      "resultItemId": "frozen-heart",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "wardens-mail",
+          "quantity": 1
+        },
+        {
+          "itemId": "glacial-buckler",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Freljord. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-dead-mans-plate",
+      "name": "Coraza del muerto",
+      "resultItemId": "dead-mans-plate",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "winged-moonplate",
+          "quantity": 1
+        },
+        {
+          "itemId": "chain-vest",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Aguas Estancadas. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-jaksho-the-protean",
+      "name": "Jak'Sho, el Proteico",
+      "resultItemId": "jaksho-the-protean",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "giants-belt",
+          "quantity": 1
+        },
+        {
+          "itemId": "chain-vest",
+          "quantity": 1
+        },
+        {
+          "itemId": "negatron-cloak",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Vacío. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-locket-of-the-iron-solari",
+      "name": "Medallón de los Solari de Hierro",
+      "resultItemId": "locket-of-the-iron-solari",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "kindlegem",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Targon. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-echoes-of-helia",
+      "name": "Ecos de Helia",
+      "resultItemId": "echoes-of-helia",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "kindlegem",
+          "quantity": 1
+        },
+        {
+          "itemId": "bandle-glass-mirror",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Islas de la Sombra. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-moonstone-renewer",
+      "name": "Renovación de piedra lunar",
+      "resultItemId": "moonstone-renewer",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "kindlegem",
+          "quantity": 1
+        },
+        {
+          "itemId": "bandle-glass-mirror",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Targon. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-staff-of-flowing-water",
+      "name": "Bastón de aguas fluidas",
+      "resultItemId": "staff-of-flowing-water",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "fiendish-codex",
+          "quantity": 1
+        },
+        {
+          "itemId": "forbidden-idol",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Ixtal. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-guardian-angel",
+      "name": "Ángel de la guarda",
+      "resultItemId": "guardian-angel",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "bf-sword",
+          "quantity": 1
+        },
+        {
+          "itemId": "chain-vest",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Demacia. Pendiente de su campaña.",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-steraks-gage",
+      "name": "Calibrador de Sterak",
+      "resultItemId": "steraks-gage",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "phage",
+          "quantity": 1
+        },
+        {
+          "itemId": "giants-belt",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Noxus. Habla con Rell y completa «La puerta que sostuvo Rell».",
+      "goldCost": 400
+    },
+    {
+      "id": "recipe-immortal-shieldbow",
+      "name": "Arcoescudo inmortal",
+      "resultItemId": "immortal-shieldbow",
+      "resultQuantity": 1,
+      "ingredients": [
+        {
+          "itemId": "speed-core",
+          "quantity": 1
+        },
+        {
+          "itemId": "vampiric-scepter",
+          "quantity": 1
+        }
+      ],
+      "unlockedByDefault": true,
+      "unlockHint": "Plano previsto para Aguas Estancadas. Pendiente de su campaña.",
+      "goldCost": 400
+    }
+  ],
+  "iconPaths": {
+    "minor-healing-potion": "public/assets/items/consumables/pocion_pequena.png",
+    "healing-potion-medium": "public/assets/items/consumables/pocion_mediana.png",
+    "healing-potion-large": "public/assets/items/consumables/pocion_grande.png",
+    "root-chime": "public/assets/items/key/root-chime.png",
+    "echo-linker-hextech": "public/assets/items/key/vinculador.png",
+    "phage": "public/assets/items/epic/bacteriofago.png",
+    "bramble-vest": "public/assets/items/epic/chaleco-espinas.png",
+    "wardens-mail": "public/assets/items/epic/chaleco-espinas.png",
+    "lost-chapter": "public/assets/items/epic/lost-chapter.png",
+    "power-wand": "public/assets/items/epic/power-wand.png",
+    "speed-core": "public/assets/items/epic/speed-core.png",
+    "power-relic": "public/assets/items/legendary/power-relic.png",
+    "hextech-alternator": "public/assets/items/epic/alternador.png",
+    "seekers-armguard": "public/assets/items/epic/brazalete-buscadora.png",
+    "glacial-buckler": "public/assets/items/epic/broquel-glacial.png",
+    "negatron-cloak": "public/assets/items/epic/capa.png",
+    "vampiric-scepter": "public/assets/items/epic/cetro-vampirico.png",
+    "fiendish-codex": "public/assets/items/epic/codice.png",
+    "serrated-dirk": "public/assets/items/epic/daga-dentada.png",
+    "bf-sword": "public/assets/items/epic/espadon.png",
+    "haunting-guise": "public/assets/items/epic/mascara.png",
+    "recurve-bow": "public/assets/items/epic/arco-curvo.png",
+    "giants-belt": "public/assets/items/epic/cinturon.png",
+    "aegis-of-the-legion": "public/assets/items/epic/golden-armor.png",
+    "bandle-glass-mirror": "public/assets/items/epic/bandle-glass-mirror.png",
+    "caulfields-warhammer": "public/assets/items/epic/caulfields-warhammer.png",
+    "chain-vest": "public/assets/items/epic/chaleco-cristalino.png",
+    "crystalline-bracer": "public/assets/items/epic/crystalline-bracer.png",
+    "bamis-cinder": "public/assets/items/epic/fated-ashes.png",
+    "forbidden-idol": "public/assets/items/epic/incensario.png",
+    "hearthbound-axe": "public/assets/items/epic/hearthbound-axe.png",
+    "kindlegem": "public/assets/items/epic/kindlegem.png",
+    "last-whisper": "public/assets/items/epic/last-whisper.png",
+    "needlessly-large-rod": "public/assets/items/epic/needlessly-large-rod.png",
+    "pickaxe": "public/assets/items/epic/pickaxe.png",
+    "rectrix": "public/assets/items/epic/red-feather.png",
+    "sheen": "public/assets/items/epic/sheen.png",
+    "spectres-cowl": "public/assets/items/epic/spectres-cowl.png",
+    "winged-moonplate": "public/assets/items/epic/winged-moonplate.png",
+    "black-cleaver": "public/assets/items/legendary/black-cleaver.png",
+    "blade-of-the-ruined-king": "public/assets/items/legendary/blade-of-the-ruined-king.png",
+    "dead-mans-plate": "public/assets/items/legendary/dead-mans-plate.png",
+    "echoes-of-helia": "public/assets/items/legendary/echoes-of-helia.png",
+    "eclipse": "public/assets/items/legendary/cyan-curved-sword.png",
+    "frozen-heart": "public/assets/items/legendary/frozen-heart.png",
+    "gargoyle-stoneplate": "public/assets/items/legendary/silver-gold-armor.png",
+    "guardian-angel": "public/assets/items/legendary/guardian-angel.png",
+    "immortal-shieldbow": "public/assets/items/legendary/immortal-shieldbow.png",
+    "infinity-edge": "public/assets/items/legendary/silver-gold-sword.png",
+    "jaksho-the-protean": "public/assets/items/legendary/jaksho.png",
+    "kaenic-rookern": "public/assets/items/legendary/runic-bracelet.png",
+    "kraken-slayer": "public/assets/items/legendary/kraken-slayer.png",
+    "liandrys-torment": "public/assets/items/legendary/liandrys-torment.png",
+    "moonstone-renewer": "public/assets/items/legendary/turquoise-medallion.png",
+    "malignance": "public/assets/items/legendary/malignance.png",
+    "nashors-tooth": "public/assets/items/legendary/golden-curved-blade.png",
+    "seryldas-grudge": "public/assets/items/legendary/cyan-edged-blade.png",
+    "speed-legendary": "public/assets/items/legendary/speed-legendary.png",
+    "spirit-visage": "public/assets/items/legendary/runic-armor.png",
+    "staff-of-flowing-water": "public/assets/items/legendary/staff-of-flowing-water.png",
+    "steraks-gage": "public/assets/items/legendary/steraks-gage.png",
+    "sunfire-aegis": "public/assets/items/legendary/sunfire-aegis.png",
+    "thornmail": "public/assets/items/legendary/spiked-armor.png",
+    "trinity-force": "public/assets/items/legendary/trinity-force.png",
+    "youmuus-ghostblade": "public/assets/items/legendary/violet-sword.png",
+    "zhonyas-hourglass": "public/assets/items/legendary/zhonyas-hourglass.png",
+    "long-sword": "public/assets/items/components/long-sword.png",
+    "cloth-armor": "public/assets/items/components/cloth-armor.png",
+    "glowing-mote": "public/assets/items/components/glowing-mote.png",
+    "null-magic-mantle": "public/assets/items/components/null-magic-mantle.png",
+    "ruby-crystal": "public/assets/items/components/ruby-crystal.png",
+    "amplifying-tome": "public/assets/items/components/amplifying-tome.png",
+    "sapphire-crystal": "public/assets/items/components/sapphire-crystal.png",
+    "agility-cloak": "public/assets/items/components/agility-cloak.png",
+    "dagger": "public/assets/items/components/dagger.png",
+    "fated-ashes": "public/assets/items/epic/fated-ashes.png"
+  },
+  "revision": "91dceb331e143c9e6444f605337bbba4d63fbbe1"
+}
