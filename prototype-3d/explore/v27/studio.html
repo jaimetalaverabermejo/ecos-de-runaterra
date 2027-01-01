@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>El viajero · V27</title>
+<style>body{margin:0;color:#ffedc3;background:radial-gradient(ellipse at 50% 42%,#495967,#162738 62%,#09131d);font:16px Georgia;overflow:hidden}canvas{touch-action:none}header,footer{position:absolute;left:0;right:0;text-align:center}header{top:3%;letter-spacing:3px;font-size:12px}h1{font:normal 30px Georgia;margin:5px}footer{bottom:3%;color:#bee0e5;font:13px system-ui}button{font:16px Georgia;border:1px solid #9a814d;color:#fff0c8;background:#102234;padding:10px 15px;margin:3px;cursor:pointer}button.active{background:#d6b77c;color:#152335}header{pointer-events:none}footer{bottom:max(2%,env(safe-area-inset-bottom))}footer div{margin-top:5px;color:#b6c8cf;font-size:12px}button{padding:9px 13px}button:nth-of-type(n+5){background:transparent;border-color:#967f5277;font:14px system-ui;color:#ede0c9;padding:5px 11px}button:nth-of-type(n+5).active{border-color:#f5d485;color:#f5d485}@media(max-width:420px){button{padding:8px;font-size:15px}h1{font-size:23px}}@media(max-height:520px){header,footer div,br{display:none}button{padding:5px;font-size:13px}} </style>
+<header>ECOS DE RUNATERRA　◇　27<h1>El viajero</h1></header><footer><button class=active>Reposo</button><button>Andar</button><button>Correr</button><button>Pausa</button><br><button>Cuerpo</button><button>Rostro</button><button>Perfil</button><button>Nuca</button><div>Arrastra para girar · Rueda o pellizco para acercar</div></footer>
+<script>let imports={};for(let [n,s] of Object.entries(MODULES26))imports[n]=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));let im=document.createElement('script');im.type='importmap';im.textContent=JSON.stringify({imports});document.head.append(im)</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from 'gltfloader';import {viajeroMarcha} from 'motion';
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,30),hero=new T.Group();
+document.body.append(renderer.domElement);renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()
+const raw=(await new GLTFLoader().parseAsync(Uint8Array.from(atob('MODEL26'),x=>x.charCodeAt(0)).buffer,'')).scene;
+hero.add(raw);scene.add(hero,new T.HemisphereLight(0xfffaff,0xffccb3,1.62))
+for(let [x,y,z,c,p] of [[3,5,4,0xffe6c6,2.1],[-3,3,-3,0xaceaff,3.8]]){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)}
+for(let i=1;i<=16;i++){let d=new T.Mesh(new T.CircleGeometry(.032*i,64),new T.MeshBasicMaterial({transparent:true,opacity:.055,color:0x030916}));d.rotation.x=-Math.PI/2;d.scale.y=.57;scene.add(d)}
+let animate=viajeroMarcha(raw,hero),speed=0,stop=false,last=0,dist=4.4;hero.rotation.y=-.45;
+const buttons=[...document.querySelectorAll('button')]
+let portrait=false,aim=.95,scale=1
+const mark=(a,b,id)=>buttons.slice(a,b).forEach((el,j)=>el.classList.toggle('active',j+a===id))
+buttons.forEach((b,i)=>b.onclick=()=>{
+ if(i===3){stop=!stop;b.textContent=stop?'Seguir':'Pausa';return}
+ if(i<3){speed=[0,4.7,8.6][i];mark(0,3,i);if(stop)buttons[3].onclick();return}
+ portrait=i!==4;hero.rotation.y=[-.45,0,Math.PI/2,Math.PI][i-4];scale=1;mark(4,8,i)
+})
+mark(4,8,4)
+const pointers=new Map(),length=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+const zoom=k=>scale=T.MathUtils.clamp(scale*k,.62,1.63)
+const canvas=renderer.domElement
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})}
+canvas.onpointermove=e=>{const a=pointers.get(e.pointerId);if(!a)return
+ const l=pointers.size===2?length():0,dx=e.clientX-a.x;a.x=e.clientX;a.y=e.clientY
+ if(l)zoom(l/Math.max(1,length()));else hero.rotation.y+=dx*.013
+}
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId)
+onwheel=e=>zoom(Math.exp(e.deltaY*.001))
+const centre=new T.Vector3(),face=raw.getObjectByName('Retrato')
+renderer.setAnimationLoop(t=>{
+ if(!stop)animate(Math.min(.05,(t-last)/1000),speed,speed>5,0,null)
+ last=t
+ centre.set(0,1.653,0);face.localToWorld(centre)
+ const d=portrait?Math.max(.94,.73/camera.aspect):Math.max(4.68,2.4/camera.aspect)
+ dist+=(d*scale-dist)*.22;aim+=((portrait?centre.y-.025:.845)-aim)*.25
+ const x=portrait?centre.x:0,z=portrait?centre.z:0
+ camera.position.set(x,aim+(portrait?.018:.22),z+dist);camera.lookAt(x,aim,z);renderer.render(scene,camera)
+})
+</script></html>
