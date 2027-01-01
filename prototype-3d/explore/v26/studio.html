@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>El viajero · V26</title>
+<style>body{margin:0;color:#ffedc3;background:radial-gradient(ellipse at 50% 42%,#495967,#162738 62%,#09131d);font:16px Georgia;overflow:hidden}canvas{touch-action:none}header,footer{position:absolute;left:0;right:0;text-align:center}header{top:3%;letter-spacing:3px;font-size:12px}h1{font:normal 30px Georgia;margin:5px}footer{bottom:3%;color:#bee0e5;font:13px system-ui}button{font:16px Georgia;border:1px solid #9a814d;color:#fff0c8;background:#102234;padding:10px 15px;margin:3px;cursor:pointer}button.active{background:#d6b77c;color:#152335}</style>
+<header>ECOS DE RUNATERRA　◇　26<h1>El viajero</h1></header><footer><button class=active>Reposo</button><button>Andar</button><button>Correr</button><button>Pausa</button><div>Arrastra para girar · Rueda para acercar</div></footer>
+<script>let imports={};for(let [n,s] of Object.entries(MODULES26))imports[n]=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));let im=document.createElement('script');im.type='importmap';im.textContent=JSON.stringify({imports});document.head.append(im)</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from 'gltfloader';import {viajeroMarcha} from 'motion';
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,30),hero=new T.Group();
+document.body.append(renderer.domElement);renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}onresize=resize;resize()
+const raw=(await new GLTFLoader().parseAsync(Uint8Array.from(atob('MODEL26'),x=>x.charCodeAt(0)).buffer,'')).scene;
+hero.add(raw);scene.add(hero,new T.HemisphereLight(0xfffaff,0xffccb3,1.62))
+for(let [x,y,z,c,p] of [[3,5,4,0xffe6c6,2.1],[-3,3,-3,0xaceaff,3.8]]){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)}
+for(let i=1;i<=16;i++){let d=new T.Mesh(new T.CircleGeometry(.032*i,64),new T.MeshBasicMaterial({transparent:true,opacity:.055,color:0x030916}));d.rotation.x=-Math.PI/2;d.scale.y=.57;scene.add(d)}
+let animate=viajeroMarcha(raw,hero),speed=0,stop=false,last=0,dist=4.4;hero.rotation.y=-.45;
+let buttons=[...document.querySelectorAll('button')];buttons.forEach((b,i)=>b.onclick=()=>{if(i===3){stop=!stop;b.textContent=stop?'Seguir':'Pausa';return}speed=[0,4.7,8.6][i];buttons.slice(0,3).forEach(a=>a.classList.toggle('active',a===b))})
+onpointermove=e=>{if(e.buttons)hero.rotation.y+=e.movementX*.012};onwheel=e=>dist=T.MathUtils.clamp(dist+e.deltaY*.003,2.2,6)
+renderer.setAnimationLoop(t=>{if(!stop)animate(Math.min(.05,(t-last)/1000),speed,speed>5,0,null);last=t;camera.position.set(0,1.22,dist);camera.lookAt(0,.91,0);renderer.render(scene,camera)})
+</script></html>
