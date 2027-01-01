@@ -1,0 +1,136 @@
+<style>
+#note-open{position:fixed;right:13px;top:222px;z-index:5;font:600 14px Georgia;background:#10273cc9;border:1px solid #d5b6788c;color:#f8eaca;padding:9px 16px}
+#notebook{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:transparent;color:var(--paper);overflow:hidden}
+#notebook::backdrop{background:transparent}
+#notebook *{box-sizing:border-box}
+#notebook .box{position:absolute;top:0;bottom:0;right:0;width:min(438px,100%);background:linear-gradient(120deg,#0b2333f2,#081522fa);padding:24px;overflow:auto;border-left:1px solid #cfa96d77;box-shadow:-20px 0 90px #07172760;backdrop-filter:blur(14px)}
+#notebook button{font:500 14px system-ui;color:var(--paper);background:#193749;border:1px solid #809ba450;margin:3px 0;padding:9px 12px}
+#notebook button:hover,#notebook button:focus-visible{border-color:var(--gold)}
+#notebook .primary{background:#e8c582;color:#0b2233;font-weight:650}
+#notebook h2{color:#ffe2ae;font:30px Georgia;margin:9px 0 16px}
+#notebook p,#notebook small{font:14px/1.5 system-ui;color:#b6cbd2}
+#notebook textarea{width:100%;padding:12px;background:#06131c8c;border:1px solid #567483;color:white;font:16px/1.5 system-ui;border-radius:4px;resize:vertical}
+#notebook img{max-width:100%;display:block;border-radius:3px;margin:12px 0}
+#notebook .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#notebook .entry{display:block;width:100%;text-align:left;background:#ffffff06;padding:12px 0;border:0;border-top:1px solid #eac37855;border-radius:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#notebook .entry small{color:var(--gold);display:block;margin-bottom:5px}
+#notebook .entry:hover{background:#ffffff12}
+#notebook .pickbar{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;width:max-content;max-width:96vw;padding:9px 14px;background:#071727eb;border-radius:5px;border:1px solid #e0bb7460;font-size:14px}
+#notebook [hidden]{display:none!important}
+#note-pin{position:absolute;pointer-events:none;width:24px;height:24px;border:2px solid #ffe18d;border-radius:50%;box-shadow:0 0 0 2px #172638;transform:translate(-50%,-50%)}
+#note-pin:before{content:'';position:absolute;inset:8px;background:#ffdd85;border-radius:50%}
+#notebook .notice{color:#ffdc91}
+@media(max-height:520px){#note-open{top:auto;bottom:45px}#notebook img{max-height:28vh}}
+</style>
+<button id="note-open">Notas · N</button>
+<dialog id="notebook" aria-label="Notas de campo">
+<div id="note-hit" hidden style="position:absolute;inset:0;cursor:crosshair;touch-action:none"></div>
+<div id="note-pin" hidden></div>
+<div id="note-marks" hidden></div>
+<div class="pickbar row" hidden id="note-prompt"><span id="note-hint">Señala un punto de la escena</span><label><input id="note-ground" type="checkbox"> Suelo</label><button id="note-back">Volver</button></div>
+<div class="box" id="note-panel">
+<button id="note-close" style="float:right">Cerrar ×</button>
+<h2>Notas de campo</h2>
+<div id="note-list">
+<button class="primary" id="note-add">＋ Señalar en la escena</button>
+<p>Haz clic en el escenario para añadir una nota o en una marca para consultarla. El juego queda en pausa.</p>
+<div class="row"><button id="note-json">Exportar JSON</button><button id="note-copy">HTML con notas</button></div>
+<p class="notice" role="status" id="note-status"></p>
+<div id="note-rows"></div>
+</div>
+<form id="note-edit" hidden>
+<small id="note-loc"></small>
+<img id="note-preview" alt="Punto marcado en la escena">
+<textarea id="note-body" rows="4" required maxlength="2500" aria-label="Cambio propuesto" placeholder="¿Qué cambiarías aquí?"></textarea>
+<div class="row"><button class="primary" type="submit">Guardar nota</button><button id="note-again" type="button">Mover marca</button><button type="button" id="note-cancel">Cancelar</button><button type="button" id="note-delete">Eliminar</button></div>
+</form>
+</div>
+</dialog>
+<script id="field-data" type="application/json">@@FIELD@@</script>
+<script id="edition" type="application/json">@@EDITION@@</script>
+<script>
+(()=>{
+ const by=id=>document.getElementById(id),el=id=>by('note-'+id),dlg=by('notebook');
+ const seed=JSON.parse(by('field-data').textContent),key='ecos-v22-field-'+seed.id;
+ let list=seed.notes,warning='',draft=null;
+ try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))list=saved}catch{}
+ const count=()=>el('open').textContent='Notas · N'+(list.length?'  ('+list.length+')':'');
+ count();
+ function save(){
+   warning='';
+   try{localStorage.setItem(key,JSON.stringify(list))}
+   catch{try{localStorage.setItem(key,JSON.stringify(list.map(({image,...n})=>n)));warning='Espacio limitado. Exporta ahora para conservar las capturas.'}
+   catch{warning='Guardado local bloqueado. Exporta las notas antes de salir.'}}
+   count()
+ }
+ function view(mode){
+   const picking=mode==='pick';
+   for(const id of ['hit','prompt'])el(id).hidden=!picking;
+   el('marks').hidden=!picking;el('panel').hidden=picking;el('list').hidden=mode!=='list';el('edit').hidden=mode!=='edit';el('pin').hidden=true;
+   el('panel').scrollTop=0
+ }
+ const loc=n=>(n.place||n.room||n.scene)+' · '+n.position.map(a=>a.toFixed(2)).join(' / ');
+ function index(){
+   draft=null;view('list');el('rows').replaceChildren();el('status').textContent=warning||'Las notas se guardan en este navegador. Para compartirlas, exporta el JSON o el HTML.';
+   el('copy').disabled=el('json').disabled=!list.length;
+   for(const note of [...list].reverse()){
+     const btn=document.createElement('button'),small=document.createElement('small');small.textContent=(list.indexOf(note)+1)+' · '+loc(note);
+     btn.className='entry';btn.append(small,document.createTextNode(note.text));btn.onclick=()=>edit({...note});el('rows').append(btn)
+   }
+ }
+ function edit(n){
+   draft=n;view('edit');el('loc').textContent=loc(n);el('body').value=n.text||'';
+   el('preview').hidden=!n.image;if(n.image)el('preview').src=n.image;
+   el('delete').hidden=!n.id;el('body').focus()
+ }
+ function pick(){
+   if(draft)draft.text=el('body').value;
+   el('marks').replaceChildren();
+   if(!draft)list.forEach((note,i)=>{
+     const pt=frame.contentWindow.ecosProject?.(note);if(!pt)return;
+     const pin=document.createElement('button');pin.type='button';pin.title=note.text;pin.textContent=i+1;
+     pin.style.cssText='position:absolute;transform:translate(-50%,-50%);background:#123141;border:2px solid #edc77d;border-radius:50%;padding:0;width:30px;height:30px;left:'+pt[0]+'%;top:'+pt[1]+'%';
+     pin.onclick=()=>edit({...note});el('marks').append(pin)
+   });
+   view('pick');el('hint').textContent='Haz clic en el punto que quieres comentar';el('hit').focus()
+ }
+ el('hit').onclick=e=>{
+   const rect=frame.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+   let n;
+   try{n=frame.contentWindow.ecosPick(x,y,el('ground').checked)}
+   catch(error){console.error(error);el('hint').textContent='No se pudo leer la escena. Vuelve a intentarlo.';return}
+   if(!n){el('hint').textContent='Sin superficie. Prueba otro punto.';return}
+   edit({...draft,...n});const pin=el('pin');pin.hidden=false;pin.style.left=e.clientX+'px';pin.style.top=e.clientY+'px'
+ };
+ el('edit').onsubmit=e=>{
+   e.preventDefault();const text=el('body').value.trim();if(!text)return;
+   const n={...draft,text,updated:new Date().toISOString(),id:draft.id||Date.now().toString(36)};
+   list=list.filter(a=>a.id!==n.id).concat(n);save();index()
+ };
+ el('delete').onclick=()=>{if(confirm('¿Eliminar esta nota?')){list=list.filter(n=>n.id!==draft.id);save();index()}};
+ el('back').onclick=()=>draft?edit(draft):index();el('add').onclick=el('again').onclick=pick;
+ const cancel=()=>{if(draft&&el('body').value!== (draft.text||'')&&!confirm('¿Descartar los cambios?'))return false;index();return true};
+ el('cancel').onclick=cancel;
+ el('close').onclick=()=>{if(cancel())dlg.close()};
+ dlg.oncancel=e=>{e.preventDefault();if(!el('hit').hidden)el('back').click();else if(draft)cancel();else dlg.close()};
+ dlg.onclose=()=>{bridge.menuOpen=false;frame.contentWindow.focus()};
+ window.ecosBook=()=>{
+   if(bridge.menuOpen||dlg.open||!frame?.contentWindow?.ecosPick||frame.contentDocument.querySelector('dialog[open]'))return;
+   bridge.menuOpen=true;frame.contentWindow.runaterraMenuHooks?.clear();index();dlg.showModal()
+ };
+ el('open').onclick=window.ecosBook;
+ window.addEventListener('keydown',e=>{if(dlg.open){e.stopImmediatePropagation();return}if(e.code==='KeyN'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)window.ecosBook()},true);
+ function download(content,mime,name){
+   const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');
+   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }
+ el('json').onclick=()=>download(JSON.stringify({version:22,notes:list},null,2),'application/json','Notas_Runaterra_V22.json');
+ el('copy').onclick=()=>{
+   const edition=by('edition').textContent;
+   const fields=JSON.stringify({id:Date.now().toString(36),notes:list}).replaceAll('<','\\u003c');
+   const parts={EDITION:edition,FIELD:fields,ENGINE:by('engine22').textContent,MODELS:by('models22').textContent};
+   const html=JSON.parse(edition).replace(/@@(EDITION|FIELD|ENGINE|MODELS)@@/g,(_,id)=>parts[id]);
+   download(html,'text/html;charset=utf-8','Ecos_de_Runaterra_V22_con_notas.html')
+ }
+})();
+</script>
